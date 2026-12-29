@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>/* always load the newest version: the host lets browsers keep this page for 10 minutes */ if(!/[?&]v=/.test(location.search)&&/^https?:/.test(location.protocol)&&/github\.io$/.test(location.hostname)){location.replace(location.pathname+"?v="+Date.now()+location.hash);}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>APES Lab - Advanced Power Electronics &amp; System Lab, POSTECH</title>
+<title>Research Areas - APES Lab, POSTECH</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -205,6 +205,7 @@ html.still .rise{opacity:1;transform:none}
   .ctrl-in{padding:0 20px}
 }
 @media (min-width:1040px){.slide h2{font-size:clamp(32px,3.7vw,52px);max-width:min(700px,43vw)}}
+@font-face{font-family:"Latin Modern Math";src:url("lm-math-subset.woff") format("woff");font-display:swap}
 </style>
 <style>.rise{opacity:1!important;transform:none!important}html,body{background:#fff}.detail{background:#fff!important;padding:28px 4px 8px!important}.detail .shot{border:1px solid #e1e5ee;box-shadow:0 10px 28px rgba(19,26,48,.06)}.detail .area:last-child{margin-bottom:8px}</style>
 </head>
@@ -220,7 +221,7 @@ html.still .rise{opacity:1;transform:none}
         <figure><div class="pic2"><canvas id="cvGfm" role="img" aria-label="Animated fuel cell grid-forming control: after a grid frequency drop the DC-link capacitor supplies the difference between inverter power and fuel cell power, and the DC-link voltage dips"></canvas></div><figcaption><b>Grid-forming control of fuel cell converters</b><span>When the grid frequency drops, the DC-link capacitor releases its energy first, like a rotor, while the fuel cell power follows.</span></figcaption></figure>
         <figure><div class="pic2"><canvas id="cvSvm" role="img" aria-label="Animated three-level space vector diagram: the reference vector rotates and the dwell times of the three nearest vectors change"></canvas></div><figcaption><b>Model predictive control of 3L-ANPC inverters</b><span>The controller picks the three nearest voltage vectors and their dwell times every sampling period.</span></figcaption></figure>
         <figure><div class="pic2"><canvas id="cvPv" role="img" aria-label="Animated power-voltage curve under partial shading: one sample per region, then tracking of the global maximum power point"></canvas></div><figcaption><b>AI-based MPPT for PV under partial shading</b><span>One sample per region decides where the global peak is, then the converter tracks it.</span></figcaption></figure>
-        <figure><div class="pic2"><canvas id="cvApf" role="img" aria-label="Animated waveforms: nonlinear load current plus active power filter current gives a sinusoidal grid current"></canvas></div><figcaption><b>Active power filters</b><span>The filter injects the harmonic part of the load current, so the grid supplies a clean sine wave.</span></figcaption></figure>
+        <figure><div class="pic2"><canvas id="cvApf" role="img" aria-label="Animated one-line diagram of an active power filter at the point of common coupling: when the filter switches on, the grid current becomes sinusoidal while the non-linear load current stays distorted"></canvas></div><figcaption><b>Active power filters</b><span>The filter injects the harmonic part of the load current, so the grid supplies a clean sine wave.</span></figcaption></figure>
       </div>
     </article>
     <article class="area rise" id="area-mpc">
@@ -251,6 +252,7 @@ html.still .rise{opacity:1;transform:none}
     window.addEventListener('resize', function(){ size(); if(still) loop(0); }); size();
     function loop(now){ if(!W) size(); c.clearRect(0,0,W,H); c.font=F; c.textBaseline='middle'; c.lineCap='round'; c.lineJoin='round'; fn(c,W,H,still?2.3:now/1000); if(!still) requestAnimationFrame(loop); }
     requestAnimationFrame(loop); }
+  if (document.fonts && document.fonts.load) document.fonts.load('16px "Latin Modern Math"', '\uD835\uDC3C');
   /* fuel cell grid-forming: when the grid frequency drops, the DC-link capacitor releases energy first, like a rotor, while the fuel cell power follows */
   mk('cvGfm', function(c,W,H,t){
     var T=10, p=document.documentElement.classList.contains('still')?.8:((t%T)/T)/.86, ev=.18, on=p>ev, i;
@@ -311,17 +313,74 @@ html.still .rise{opacity:1;transform:none}
     w.forEach(function(f,k){ var yy=by+bh+30+k*30; c.fillStyle=cols[k]; c.beginPath(); c.arc(bx+6,yy,6,0,6.283); c.fill(); c.fillStyle='#e3e7ef'; c.fillRect(bx+24,yy-5,bw-70,10); c.fillStyle=cols[k]; c.fillRect(bx+24,yy-5,(bw-70)*f,10); c.fillStyle=SOFT; c.textAlign='right'; c.fillText('t'+k, bx+bw, yy); });
     c.fillStyle=INK; c.textAlign='left'; c.fillText('DWELL TIMES', bx, by+bh+30+3*30+4);
   });
-  /* active power filter: load current + filter current = sinusoidal grid current */
+  /* active power filter: one-line diagram with three scopes. The filter is switched on and off; while it runs,
+     the grid current turns sinusoidal although the load current stays distorted. Symbols are set in Latin Modern Math. */
   mk('cvApf', function(c,W,H,t){
-    var x0=W*.06, x1=W*.96, rows=[['NONLINEAR LOAD CURRENT',INK],['APF CURRENT',MAG],['GRID CURRENT',CY]], rh=H*.25, A=rh*.34, k=6.283/Math.max((x1-x0)/2.6,90), sp=2.2, r, x;
-    function load(a){ a=((a%6.283)+6.283)%6.283; var d=a*57.2958; return (d>30&&d<150)?1:(d>210&&d<330)?-1:0; }
-    for(r=0;r<3;r++){ var cy=H*.2+r*(rh+H*.045)+ (r?0:0);
-      c.strokeStyle=LINE; c.lineWidth=1; c.beginPath(); c.moveTo(x0,cy); c.lineTo(x1,cy); c.stroke();
-      c.fillStyle=rows[r][1]===INK?SOFT:rows[r][1]; c.textAlign='left'; c.fillText(rows[r][0], x0, cy-A-14);
-      c.strokeStyle=rows[r][1]; c.lineWidth=2.6; c.beginPath();
-      for(x=x0;x<=x1;x+=1.5){ var a=(x-x0)*k-t*sp, s=1.1*Math.sin(a), l=load(a), yv=r===0?l:r===1?s-l:s, y=cy-A*yv; x===x0?c.moveTo(x,y):c.lineTo(x,y); }
-      c.stroke();
-      if(r<2){ c.fillStyle=INK; c.textAlign='center'; c.font='600 18px "IBM Plex Sans", sans-serif'; c.fillText(r?'=':'+', W*.5, cy+rh*.5+H*.0225); c.font=F; } }
+    var u = Math.min(W / 640, H / 360), T = 7.2, ph = t % T, k = ph < 1.4 ? 0 : ph < 2.8 ? (ph - 1.4) / 1.4 : ph < 5.8 ? 1 : ph < 6.6 ? 1 - (ph - 5.8) / .8 : 0, i, x;
+    k = k * k * (3 - 2 * k);
+    var LW = 2.6 * u, yb = H * .34, xg = W * .085, rg = H * .1, xp = W * .4, xl0 = W * .7, xl1 = W * .835, col3 = [INK, CY, MAG];
+    function M(s){ var o = ''; for (var q = 0; q < s.length; q++) { var ch = s.charCodeAt(q); o += (ch >= 65 && ch <= 90) ? String.fromCodePoint(0x1D434 + ch - 65) : (ch >= 97 && ch <= 122) ? (ch === 104 ? '\u210E' : String.fromCodePoint(0x1D44E + ch - 97)) : s[q]; } return o; }
+    /* a symbol with a subscript, returns the advance width */
+    function sym(b, s, px, py, size, draw){ c.font = size + 'px "Latin Modern Math", "Cambria Math", serif'; var bw = c.measureText(M(b)).width; if (draw) { c.textAlign = 'left'; c.fillText(M(b), px, py); }
+      c.font = size * .68 + 'px "Latin Modern Math", "Cambria Math", serif'; var sw = c.measureText(M(s)).width; if (draw) c.fillText(M(s), px + bw + size * .02, py + size * .26); return bw + sw + size * .04; }
+    function symC(b, s, cx, py, size){ var w = sym(b, s, 0, 0, size, false); sym(b, s, cx - w / 2, py, size, true); }
+    function line(p, lw){ c.strokeStyle = INK; c.lineWidth = lw || LW; c.beginPath(); c.moveTo(p[0], p[1]); for (var q = 2; q < p.length; q += 2) c.lineTo(p[q], p[q + 1]); c.stroke(); }
+    function slashes(px, py, vert){ c.strokeStyle = INK; c.lineWidth = LW * .8; c.beginPath(); for (var q = -1; q <= 1; q++) { if (vert) { c.moveTo(px - 9 * u, py + q * 7 * u + 7 * u); c.lineTo(px + 9 * u, py + q * 7 * u - 7 * u); } else { c.moveTo(px + q * 7 * u - 7 * u, py + 9 * u); c.lineTo(px + q * 7 * u + 7 * u, py - 9 * u); } } c.stroke(); }
+    function arrow(x1, y1, x2, y2){ line([x1, y1, x2, y2], LW * .85); var a = Math.atan2(y2 - y1, x2 - x1), s = 9 * u; c.fillStyle = INK; c.beginPath(); c.moveTo(x2 + Math.cos(a) * s * .6, y2 + Math.sin(a) * s * .6); c.lineTo(x2 - Math.cos(a - .5) * s, y2 - Math.sin(a - .5) * s); c.lineTo(x2 - Math.cos(a + .5) * s, y2 - Math.sin(a + .5) * s); c.closePath(); c.fill(); }
+    function coilH(x1, x2, y){ var n = 3, r = (x2 - x1) / (2 * n); c.strokeStyle = INK; c.lineWidth = LW; c.beginPath(); for (var q = 0; q < n; q++) c.arc(x1 + r + q * 2 * r, y, r, 3.1416, 0); c.stroke(); }
+    function coilV(x, y1, y2){ var n = 3, r = (y2 - y1) / (2 * n); c.strokeStyle = INK; c.lineWidth = LW; c.beginPath(); for (var q = 0; q < n; q++) c.arc(x, y1 + r + q * 2 * r, r, -1.5708, 1.5708, true); c.stroke(); }
+    function capV(x, y){ line([x - 11 * u, y - 4 * u, x + 11 * u, y - 4 * u]); line([x - 11 * u, y + 4 * u, x + 11 * u, y + 4 * u]); }
+    function label(s, px, py, size, al){ c.font = '600 ' + size + 'px "IBM Plex Sans", sans-serif'; c.fillStyle = INK; c.textAlign = al || 'center'; c.fillText(s, px, py); }
+    /* three-phase waveforms */
+    function load(a){ a = ((a % 6.2832) + 6.2832) % 6.2832; var s = 1; if (a > 3.1416) { a -= 3.1416; s = -1; } var d = a * 57.2958; if (d < 30 || d > 150) return 0; var xx = (d - 30) / 120; return s * Math.pow(Math.sin(3.1416 * xx), .3) * (.52 + .48 * Math.abs(Math.sin(6.2832 * xx))); }
+    function fund(a){ return .98 * Math.sin(a); }
+    function scope(x0, y0, w, h, fn, gain){ c.fillStyle = '#ffffff'; c.fillRect(x0, y0, w, h); c.strokeStyle = SOFT; c.lineWidth = 1.5 * u; c.strokeRect(x0, y0, w, h);
+      c.save(); c.beginPath(); c.rect(x0, y0, w, h); c.clip(); var kx = 6.2832 * 1.75 / w;
+      for (var p3 = 0; p3 < 3; p3++) { c.strokeStyle = col3[p3]; c.lineWidth = 1.9 * u; c.beginPath(); for (x = 0; x <= w; x += 1.2) { var a = x * kx - t * 4 - p3 * 2.0944, y = y0 + h / 2 - fn(a) * h * .4 * gain; x ? c.lineTo(x0 + x, y) : c.moveTo(x0 + x, y); } c.stroke(); }
+      c.restore(); }
+    c.lineCap = 'round'; c.lineJoin = 'round'; c.textBaseline = 'middle';
+    /* grid source and bus */
+    c.strokeStyle = INK; c.lineWidth = LW; c.beginPath(); c.arc(xg, yb, rg, 0, 6.2832); c.stroke();
+    for (i = -1; i <= 1; i++) { c.beginPath(); for (x = -rg * .62; x <= rg * .62; x += 1.5) { var yy = yb + i * rg * .34 - Math.sin(x / (rg * .62) * 3.1416) * rg * .17; x === -rg * .62 ? c.moveTo(xg + x, yy) : c.lineTo(xg + x, yy); } c.stroke(); }
+    label('GRID', xg, yb + rg + 15 * u, 12.5 * u);
+    var xi0 = W * .55, xi1 = W * .63;
+    line([xg + rg, yb, xi0, yb]); coilH(xi0, xi1, yb); line([xi1, yb, xl0, yb]);
+    slashes(W * .32, yb, false); slashes(W * .475, yb, false);
+    c.fillStyle = INK; c.beginPath(); c.arc(xp, yb, 5 * u, 0, 6.2832); c.fill(); label('PCC', xp, yb - 20 * u, 12.5 * u);
+    symC('L', 'l', (xi0 + xi1) / 2, yb + 16 * u, 17 * u);
+    /* non-linear load: rectifier with C and R */
+    var yt = H * .12, yd = H * .56; c.strokeStyle = INK; c.lineWidth = LW; c.strokeRect(xl0, yt, xl1 - xl0, yd - yt);
+    var dx = (xl0 + xl1) / 2, ds = 13 * u; line([dx, yb - 28 * u, dx, yb + 28 * u]); c.fillStyle = INK; c.beginPath(); c.moveTo(dx - ds, yb + ds * .8); c.lineTo(dx + ds, yb + ds * .8); c.lineTo(dx, yb - ds * .8); c.closePath(); c.fill(); line([dx - ds, yb - ds * .8, dx + ds, yb - ds * .8]);
+    var xc = W * .885, xr = W * .955, y1 = yb - 34 * u, y2 = yb + 34 * u;
+    line([xl1, y1, xr, y1, xr, yb - 16 * u]); line([xl1, y2, xr, y2, xr, yb + 16 * u]); line([xc, y1, xc, yb - 4 * u]); line([xc, yb + 4 * u, xc, y2]); capV(xc, yb);
+    c.strokeRect(xr - 6 * u, yb - 16 * u, 12 * u, 32 * u);
+    c.fillStyle = INK; sym('C', 'l', xc + 14 * u, yb - 2 * u, 16 * u, true); sym('R', 'l', xr + 10 * u, yb - 2 * u, 16 * u, true);
+    label('NON-LINEAR LOAD', (xl0 + xr) / 2, yd + 15 * u, 12.5 * u);
+    /* filter branch */
+    var yc0 = H * .56, yc1 = H * .72, ya = H * .78, ab = H * .985 - ya, ax0 = xp - ab * .52, ax1 = xp + ab * .52;
+    line([xp, yb, xp, yc0]); slashes(xp, yb + 30 * u, true); coilV(xp, yc0, yc1); line([xp, yc1, xp, ya]);
+    c.strokeStyle = INK; c.lineWidth = LW; c.strokeRect(ax0, ya, ax1 - ax0, ab);
+    /* IGBT with antiparallel diode */
+    var ix = xp - ab * .12, iy = ya + ab / 2, s2 = ab * .2;
+    line([ix - s2 * 1.1, iy - s2 * .7, ix - s2 * 1.1, iy + s2 * .7]); line([ix - s2 * .75, iy - s2 * .9, ix - s2 * .75, iy + s2 * .9]); line([ix - s2 * 1.7, iy, ix - s2 * 1.1, iy]);
+    line([ix - s2 * .75, iy - s2 * .4, ix + s2 * .2, iy - s2 * 1.2, ix + s2 * .2, ya + ab * .12]); line([ix - s2 * .75, iy + s2 * .4, ix + s2 * .2, iy + s2 * 1.2, ix + s2 * .2, ya + ab * .88]);
+    var dxx = ix + s2 * 1.25; line([ix + s2 * .2, iy - s2 * 1.2, dxx, iy - s2 * 1.2, dxx, iy + s2 * 1.2, ix + s2 * .2, iy + s2 * 1.2]);
+    c.fillStyle = INK; c.beginPath(); c.moveTo(dxx - s2 * .5, iy + s2 * .4); c.lineTo(dxx + s2 * .5, iy + s2 * .4); c.lineTo(dxx, iy - s2 * .4); c.closePath(); c.fill(); line([dxx - s2 * .5, iy - s2 * .4, dxx + s2 * .5, iy - s2 * .4]);
+    var xcd = ax1 + 32 * u; line([ax1, ya + ab * .22, xcd, ya + ab * .22, xcd, iy - 4 * u]); line([ax1, ya + ab * .78, xcd, ya + ab * .78, xcd, iy + 4 * u]); capV(xcd, iy);
+    c.fillStyle = INK; sym('C', 'dc', xcd + 16 * u, iy - 2 * u, 16 * u, true);
+    label('APF', ax0 - 12 * u, iy, 12.5 * u, 'right');
+    c.fillStyle = INK; sym('L', 'f', xp + 14 * u, (yc0 + yc1) / 2, 16 * u, true);
+    /* current arrows and the node equation */
+    arrow(W * .17, yb + 17 * u, W * .29, yb + 17 * u); c.fillStyle = INK; symC('I', 'g', W * .23, yb + 36 * u, 18 * u);
+    arrow(xp + 44 * u, yc1 + 6 * u, xp + 44 * u, yc0 - 10 * u); sym('I', 'f', xp + 52 * u, (yc0 + yc1) / 2, 18 * u, true);
+    var ex = W * .5, ey = yb + 52 * u; arrow(ex, yb + 36 * u, ex + W * .12, yb + 36 * u);
+    var px = ex - 2 * u; c.fillStyle = INK; px += sym('I', 'l', px, ey + 4 * u, 17 * u, true); c.font = 17 * u + 'px "Latin Modern Math", "Cambria Math", serif'; c.fillText(' = ', px, ey + 4 * u); px += c.measureText(' = ').width; px += sym('I', 'g', px, ey + 4 * u, 17 * u, true); c.font = 17 * u + 'px "Latin Modern Math", "Cambria Math", serif'; c.fillText(' + ', px, ey + 4 * u); px += c.measureText(' + ').width; sym('I', 'f', px, ey + 4 * u, 17 * u, true);
+    /* scopes: grid current, load current, filter current */
+    var sw = W * .165, sh = H * .2;
+    scope(W * .15, H * .04, sw, sh, function(a){ return load(a) - k * (load(a) - fund(a)); }, 1);
+    scope(W * .5, H * .04, sw, sh, load, 1);
+    scope(xp - sw - 34 * u, H * .58, sw, sh * .9, function(a){ return k * (fund(a) - load(a)); }, 1.5);
+    c.font = '600 ' + 10.5 * u + 'px "IBM Plex Sans", sans-serif'; c.textAlign = 'left'; c.fillStyle = k > .5 ? MAG : SOFT; c.fillText(k > .5 ? 'APF ON' : 'APF OFF', xp - sw - 34 * u, H * .58 + sh * .9 + 12 * u);
   });
   /* global MPPT under partial shading: sample one point per region, then settle on the global peak */
   mk('cvPv', function(c,W,H,t){
