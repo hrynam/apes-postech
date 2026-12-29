@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* always load the newest version: the host lets browsers keep this page for 10 minutes */ if(!/[?&]v=/.test(location.search)&&/^https?:/.test(location.protocol)&&/github\.io$/.test(location.hostname)){location.replace(location.pathname+"?v="+Date.now()+location.hash);}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APES Lab - Advanced Power Electronics &amp; System Lab, POSTECH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: fixed transparent header over a tall animated hero; mega menu drops over the hero; content sections below on the same navy ground. Single dark theme by choice. */
+:root{
+  color-scheme: light;
+  --ground:#f2f3f6;
+  --panel:#ffffff;
+  --line:#d3d8e4;
+  --text:#131a30;
+  --muted:#4b5672;
+  --accent:#c8155f;
+  --accent2:#0a6ea8;
+  --head-bg:rgba(255,255,255,.95);
+  --dim:rgba(242,243,246,.78);
+  --display:"Oswald","Noto Sans KR",sans-serif;
+  --body:"IBM Plex Sans","Noto Sans KR",system-ui,sans-serif;
+  --head-h:84px;
+  --mega-h:318px;
+}
+html.dark{
+  color-scheme: dark;
+  --ground:#0a0f1e;
+  --panel:#111a33;
+  --line:#2c3961;
+  --text:#f4f6fc;
+  --muted:#b9c3e0;
+  --accent:#e6327d;
+  --accent2:#4cc9f0;
+  --head-bg:rgba(10,15,30,.94);
+  --dim:rgba(5,8,18,.62);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.6}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
+
+/* ---------- header and mega menu ---------- */
+.head{position:fixed;inset:0 0 auto 0;z-index:20;height:var(--head-h)}
+.head::before{content:"";position:absolute;inset:0 0 auto 0;height:var(--head-h);background:var(--head-bg);border-bottom:1px solid var(--line);transition:height .45s cubic-bezier(.2,.8,.2,1), background .3s;opacity:0}
+.head.scrolled::before,.head.open::before{opacity:1}
+.head.open::before{height:var(--mega-h)}
+.head-in{position:relative;max-width:1320px;margin:0 auto;height:var(--head-h);padding:0 28px;display:flex;align-items:center;gap:32px}
+.logo{display:flex;align-items:center}
+.logo img{display:block;height:54px;width:auto}
+.nav{margin-left:auto;display:flex;list-style:none;padding:0;margin-top:0;margin-bottom:0;height:100%}
+.nav>li{position:relative;width:184px;height:100%}
+.nav>li::before{content:"";position:absolute;left:0;right:0;top:var(--head-h);height:calc(var(--mega-h) - var(--head-h));background:rgba(230,50,125,.13);border-top:3px solid var(--accent);opacity:0;transition:opacity .25s;pointer-events:none}
+.head.open .nav>li:hover::before,.head.open .nav>li:focus-within::before{opacity:1}
+.top{display:flex;align-items:center;justify-content:center;height:100%;font-family:var(--display);font-weight:500;font-size:19px;letter-spacing:.06em;text-transform:uppercase;transition:color .2s}
+.nav>li:hover .top,.nav>li:focus-within .top{color:var(--accent)}
+.sub{position:absolute;left:0;right:0;top:var(--head-h);list-style:none;margin:0;padding:18px 0 0;display:flex;flex-direction:column;visibility:hidden;opacity:0;transform:translateY(-14px);transition:opacity .3s, transform .4s cubic-bezier(.2,.8,.2,1), visibility 0s .3s}
+.head.open .sub{visibility:visible;opacity:1;transform:none;transition-delay:calc(var(--i) * 45ms + 80ms),calc(var(--i) * 45ms + 80ms),0s}
+.sub a{display:block;padding:9px 8px;text-align:center;font-size:13.5px;letter-spacing:-.005em;white-space:nowrap;color:var(--muted);transition:color .2s, transform .2s}
+.sub a:hover,.sub a:focus-visible{color:var(--accent)}
+.burger{display:none;margin-left:auto;width:48px;height:48px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--text);cursor:pointer}
+.burger span,.burger span::before,.burger span::after{display:block;width:22px;height:2px;background:currentColor;margin:0 auto;position:relative;content:""}
+.burger span::before{position:absolute;top:-7px}
+.burger span::after{position:absolute;top:7px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;height:clamp(560px,82vh,760px);overflow:hidden;border-bottom:1px solid var(--line)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero::after{content:"";position:absolute;inset:0;background:rgba(5,8,18,0);transition:background .4s;pointer-events:none}
+.head.open ~ main .hero::after{background:var(--dim)}
+.hero-in{position:relative;max-width:1320px;height:100%;margin:0 auto;padding:0 28px 40px;display:flex;flex-direction:column;justify-content:center}
+.slides{position:relative;min-height:300px;max-width:980px}
+.slide{position:absolute;inset:0 auto auto 0;width:100%;display:flex;flex-direction:column;gap:18px;opacity:0;transform:translateY(22px);transition:opacity .7s, transform .9s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.slide.on{opacity:1;transform:none;pointer-events:auto}
+.eyebrow{font-size:14px;font-weight:600;letter-spacing:.2em;color:var(--accent2);text-transform:uppercase}
+.slide h1,.slide h2{margin:0;font-family:var(--display);font-weight:500;font-size:clamp(38px,5.4vw,70px);line-height:1.1;letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
+.slide p{margin:0;font-size:clamp(15px,1.45vw,19px);color:var(--muted)}
+.slide h1,.slide h2{max-width:780px}
+@media (min-width:981px){.slide p{white-space:nowrap}}
+.ctrl{position:absolute;left:0;right:0;bottom:36px}
+.ctrl-in{max-width:1320px;margin:0 auto;padding:0 28px;display:flex;align-items:center;gap:14px}
+.arrow{width:50px;height:50px;border-radius:50%;border:2.5px solid var(--text);background:transparent;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:background .2s,border-color .2s}
+.arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.arrow:hover{background:var(--accent);border-color:var(--accent)}
+.dots{display:flex;gap:8px;margin-left:10px}
+.dot{width:44px;height:44px;border:0;background:transparent;cursor:pointer;padding:0;display:flex;align-items:center}
+.dot i{display:block;width:100%;height:3px;background:var(--line);position:relative;overflow:hidden}
+.dot i::after{content:"";position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left}
+.dot.on i::after{transform:scaleX(1)}
+.dot.on.run i::after{animation:fill 6.5s linear}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* ---------- sections ---------- */
+section{padding:88px 28px}
+.wrap{max-width:1160px;margin:0 auto}
+.about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}
+.kicker{font-size:14px;font-weight:600;letter-spacing:.2em;color:var(--accent);text-transform:uppercase;margin:0 0 14px}
+h2.title{margin:0;font-family:var(--display);font-weight:500;font-size:clamp(30px,3.6vw,46px);line-height:1.15;text-transform:uppercase;text-wrap:balance}
+.about p{margin:0;color:var(--muted);max-width:65ch}
+.areas{background:var(--ground)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:44px}
+.card{position:relative;display:flex;flex-direction:column;gap:14px;padding:22px 22px 26px;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(19,26,48,.05),0 10px 30px rgba(19,26,48,.07);overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .3s}
+.card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.card:hover,.card:focus-visible{transform:translateY(-8px);box-shadow:0 2px 4px rgba(19,26,48,.06),0 18px 44px rgba(19,26,48,.13)}
+.card:hover::after,.card:focus-visible::after{transform:scaleX(1)}
+.pic{background:#f4f6fa;border-radius:14px;overflow:hidden}
+.pic svg{display:block;width:100%;height:auto;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.card:hover .pic svg,.card:focus-visible .pic svg{transform:scale(1.06)}
+.dashflow{stroke-dasharray:5 9;animation:dashflow 1.1s linear infinite}
+@keyframes dashflow{to{stroke-dashoffset:-14}}
+.spin{animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pulse{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.scan{animation:scan 5s linear infinite}
+@keyframes scan{from{transform:translateX(0)}to{transform:translateX(402px)}}
+.flow .panel svg{display:block;width:100%;height:auto}
+.flow{padding-top:88px}
+.flow{background:#fff;padding-bottom:88px}
+.flow .panel{padding:0}
+.flow .panel img{display:block;width:100%;height:auto}
+.flow .panel img{display:block;width:100%;margin:0 auto}
+.logos{flex:0 0 auto}
+.logos img{display:block;width:250px;max-width:100%;height:auto}
+.foot-text{display:flex;flex-direction:column;gap:12px;font-weight:600;color:var(--text)}
+.foot-text a{text-decoration:underline;text-underline-offset:3px}
+.foot-text .row{display:flex;flex-wrap:wrap;gap:4px 28px}
+.card h3{margin:6px 0 0;font-family:var(--display);font-weight:500;font-size:25px;letter-spacing:.02em;text-transform:uppercase}
+.card p{margin:0;font-size:16px;color:var(--muted)}
+.card .go{margin-top:auto;font-size:14px;font-weight:600;letter-spacing:.12em;color:var(--accent2);text-transform:uppercase}
+.rise{opacity:0;transform:translateY(34px)}
+.rise.in{opacity:1;transform:none;transition:opacity .8s, transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0) * 120ms)}
+.quote{text-align:center;background:#fff;border-top:1px solid var(--line)}
+.quote p{margin:0 auto;font-family:var(--display);font-weight:400;font-size:clamp(17px,2.35vw,30px);line-height:1.3}
+.quote b{color:var(--accent);font-weight:500}
+footer{padding:40px 28px 56px;border-top:1px solid var(--line);background:#fff;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:24px 40px;align-items:center}
+.note{border-radius:12px;position:fixed;right:16px;bottom:16px;z-index:30;max-width:300px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);font-size:13px;color:var(--muted)}
+.note b{color:var(--text);font-weight:600}
+
+@media (max-width:980px){
+  .burger{display:block}
+  .nav{position:absolute;left:0;right:0;top:var(--head-h);height:auto;flex-direction:column;background:var(--head-bg);border-bottom:1px solid var(--line);padding:8px 28px 20px;display:none;max-height:calc(100vh - var(--head-h));overflow:auto}
+  .head.menu .nav{display:flex}
+  .head.menu::before{opacity:1}
+  .head.open::before{height:var(--head-h)}
+  .nav>li{width:auto;height:auto;border-bottom:1px solid var(--line);padding:6px 0}
+  .nav>li::before{display:none}
+  .top{justify-content:flex-start;height:48px}
+  .sub{position:static;visibility:visible;opacity:1;transform:none;padding:0 0 8px;flex-direction:row;flex-wrap:wrap;gap:0 18px}
+  .sub a{text-align:left;padding:10px 0;white-space:normal}
+  .about{grid-template-columns:minmax(0,1fr);gap:24px}
+  .cards{grid-template-columns:minmax(0,1fr)}
+  section{padding:64px 20px}
+  .note{display:none}
+}
+@media (min-width:981px) and (max-width:1360px){:root{--mega-h:350px}.head-in{gap:10px;padding:0 18px}.logo img{height:44px}.nav>li{width:13.2vw}.top{font-size:16px;letter-spacing:.04em}.sub a{white-space:normal;font-size:12.5px;padding:7px 4px;line-height:1.3}}
+html.still{scroll-behavior:auto}
+html.still *,html.still *::before,html.still *::after{transition-duration:.01ms !important;animation:none !important;transition-delay:0s !important}
+html.still .rise{opacity:1;transform:none}
+.note button{display:block;margin-top:8px;min-height:36px;padding:0 14px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;cursor:pointer}
+.note button:hover{border-color:var(--accent)}
+.detail{background:var(--ground);padding:24px 28px 40px}
+.detail .area{scroll-margin-top:28px;margin:0 0 72px}
+.detail .lead{margin:14px 0 26px;color:var(--muted);font-size:18px;line-height:1.6;max-width:820px}
+.detail .shot{background:#fff;border-radius:22px;padding:clamp(14px,2.4vw,34px);box-shadow:0 18px 40px rgba(19,26,48,.08)}
+.detail .shot img{display:block;width:100%;height:auto}
+.flow{background:var(--ground)}
+.flow .panel{background:none;padding:0;box-shadow:none;mix-blend-mode:multiply}
+.areas{background:var(--ground);padding-top:24px}
+.detail{padding-top:24px}
+.detail .duo{display:grid;grid-template-columns:1.08fr 1fr;gap:22px;align-items:stretch}
+.detail .duo .shot{margin:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:clamp(12px,1.6vw,22px)}
+.detail figcaption{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center}
+@media (max-width:860px){.detail .duo{grid-template-columns:1fr}}
+@media (min-width:981px){.slide:not(:first-child) p{max-width:min(600px,42vw);white-space:normal}}
+.detail .duo .wide{grid-column:1 / -1;justify-self:center;width:min(100%,640px)}
+.detail .trio{display:grid;grid-template-columns:1.75fr 1fr;grid-template-rows:auto auto;column-gap:clamp(16px,2.4vw,34px);row-gap:0}
+.detail .trio figure{margin:0;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:14px 0}
+.detail .trio .big{grid-row:1 / span 2;padding-right:clamp(16px,2.4vw,34px);border-right:1px solid #e3e7ef}
+.detail .trio figure:nth-child(3){border-top:1px solid #e3e7ef}
+@media (max-width:860px){.detail .trio{grid-template-columns:1fr}.detail .trio .big{grid-row:auto;padding-right:0;border-right:0;border-bottom:1px solid #e3e7ef}}
+.detail .quad{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.detail .quad figure{margin:0;padding:clamp(14px,2vw,26px);display:flex;flex-direction:column;gap:14px}
+.detail .quad figure:nth-child(odd){border-right:1px solid #e3e7ef;padding-left:0}
+.detail .quad figure:nth-child(even){padding-right:0}
+.detail .quad figure:nth-child(-n+2){border-bottom:1px solid #e3e7ef;padding-top:0}
+.detail .quad figure:nth-child(n+3){padding-bottom:0}
+.detail .quad .pic2{aspect-ratio:16 / 9;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:10px}
+.detail .quad .pic2 img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.detail .quad figcaption{text-align:left;text-transform:none;letter-spacing:0;display:flex;flex-direction:column;gap:4px}
+.detail .quad figcaption b{font-family:var(--display);font-weight:500;font-size:19px;letter-spacing:.01em;text-transform:uppercase;color:var(--text)}
+.detail .quad figcaption span{font-size:14.5px;font-weight:400;color:var(--muted);line-height:1.5}
+@media (max-width:760px){.detail .quad{grid-template-columns:1fr}.detail .quad figure{border-right:0!important;padding:16px 0!important;border-bottom:1px solid #e3e7ef}}
+.detail .quad .pic2 canvas{display:block;width:100%;height:auto;aspect-ratio:16 / 9}
+.nb{white-space:nowrap}
+@media (max-width:1039px){
+  .hero{height:clamp(660px,96vh,820px)}
+  .hero-in{justify-content:flex-end;padding:0 20px 104px}
+  .slides{min-height:0;height:46%}
+  .slide h1,.slide h2{font-size:clamp(30px,8.4vw,44px)}
+  .ctrl-in{padding:0 20px}
+}
+@media (min-width:1040px){.slide h2{font-size:clamp(32px,3.7vw,52px);max-width:min(700px,43vw)}}
+</style>
+</head>
+<body id="top">
+
+<main>
+<div class="hero" id="hero">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <div class="slides" id="slides">
+      <div class="slide on">
+        <div class="eyebrow">POSTECH · APES Lab</div>
+        <h1>Advanced Power Electronics &amp; System Lab.</h1>
+        <p>Power Electronics: the use of electronic devices to control and convert electric power.</p>
+      </div>
+      <div class="slide">
+        <div class="eyebrow">Research area 01</div>
+        <h2>Advanced Control of Power Electronic Converters</h2>
+        <p>Grid-forming and grid-connected inverter control for PV, fuel cells and redox flow batteries.</p>
+      </div>
+      <div class="slide">
+        <div class="eyebrow">Research area 02</div>
+        <h2><span class="nb">High-Efficiency,</span> <span class="nb">High-Power-Density</span> Power Electronic Converters</h2>
+        <p>Isolated DC-DC converters such as DAB and LLC, with planar magnetics for high power density.</p>
+      </div>
+      <div class="slide">
+        <div class="eyebrow">Research area 03</div>
+        <h2>Fault Diagnosis and Condition Monitoring</h2>
+        <p>Arc fault detection, condition monitoring and predictive maintenance running on edge devices.</p>
+      </div>
+    </div>
+  </div>
+  <div class="ctrl"><div class="ctrl-in">
+    <button class="arrow" id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button>
+    <button class="arrow" id="next" aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
+    <div class="dots" id="dots"></div>
+  </div></div>
+</div>
+
+<section id="about">
+  <div class="wrap about">
+    <div class="rise">
+      <p class="kicker">About the lab</p>
+      <h2 class="title">Research and engineering in power electronics</h2>
+    </div>
+    <p class="rise" style="--d:1">Advanced Power Electronics &amp; System Lab (APES) at POSTECH concentrates on academic research and engineering development activities related to Power Electronics. The research area covers modeling and control of power electronics converters for distributed energy resources, prognosis and health management of modular power converters and real-time fault detection technologies in distributed energy networks. We aim to become a leading research group in the field of Power Electronics.</p>
+  </div>
+</section>
+
+<section class="flow">
+  <div class="wrap">
+    <div class="panel rise"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1568 528" role="img" aria-label="Diagram of a power converter between input sources such as renewables, battery and grid and outputs such as the energy sector, electric vehicles and consumer electronics, with measurement and reference command loops through a DSP controller"><defs><marker id="sb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e75b6"/></marker><marker id="sk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#141414"/></marker></defs><image href="diagram-original.png" x="0" y="0" width="1568" height="530"/><rect x="5" y="280" width="152" height="142" fill="#fff"/><rect x="226" y="157" width="318" height="149" fill="#fff"/><rect x="531" y="212" width="93" height="41" fill="#fff"/><rect x="937" y="210" width="262" height="44" fill="#fff"/><rect x="376" y="301" width="14" height="152" fill="#fff"/><rect x="336" y="436" width="288" height="86" fill="#fff"/><rect x="988" y="254" width="16" height="200" fill="#fff"/><rect x="936" y="434" width="66" height="28" fill="#fff"/><rect x="1000" y="432" width="204" height="30" fill="#fff"/><rect x="1050" y="408" width="154" height="86" fill="#fff"/><rect x="976" y="184" width="192" height="26" fill="#fff"/><rect x="1000" y="298" width="202" height="80" fill="#fff"/><rect x="1170" y="4" width="396" height="154" fill="#fff"/><rect x="1196" y="172" width="370" height="76" fill="#fff"/><rect x="1212" y="268" width="340" height="136" fill="#fff"/><path d="M51.120000000000005 416 L73.16159999999999 298.24 M104.88 416 L82.83840000000001 298.24 M67.89078260869566 326.4 H88.10921739130434 M63.57829565217392 349.44 H92.42170434782608 M67.89078260869566 326.4 L92.42170434782608 349.44 M88.10921739130434 326.4 L63.57829565217392 349.44 M58.78664347826087 375.04 H97.21335652173913 M63.57829565217392 349.44 L97.21335652173913 375.04 M92.42170434782608 349.44 L58.78664347826087 375.04 M54.47415652173913 398.08 H101.52584347826087 M58.78664347826087 375.04 L101.52584347826087 398.08 M97.21335652173913 375.04 L54.47415652173913 398.08 M73.16159999999999 298.24 L78 288 L82.83840000000001 298.24 M44.668800000000005 305.92 H111.3312 M44.668800000000005 305.92 v7.68 M111.3312 305.92 v7.68 M36.0672 326.4 H119.9328 M36.0672 326.4 v7.68 M119.9328 326.4 v7.68 " fill="none" stroke="#141414" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M129.072 313.6 l-12.047058823529412 21.08235294117647 h9.035294117647059 l-4.517647058823529 18.070588235294117 l16.56470588235294 -25.6 h-9.035294117647059 z" fill="#141414"/><path d="M39.2928 341.76 l-12.047058823529412 21.08235294117647 h9.035294117647059 l-4.517647058823529 18.070588235294117 l16.56470588235294 -25.6 h-9.035294117647059 z" fill="#141414"/><rect x="230" y="163" width="300" height="137" fill="#eee9f2" stroke="#c0504d" stroke-width="2.5"/><text font-family="IBM Plex Sans,Calibri,Segoe UI,sans-serif" font-size="25" fill="#141414" text-anchor="middle" font-weight="400"><tspan x="380" y="205">Power input source</tspan><tspan x="380" y="241">(Renewables,</tspan><tspan x="380" y="277">Battery, Grid)</tspan></text><path d="M531 232H601" stroke="#c0504d" stroke-width="7"/><path d="M625 232l-26 -15v30z" fill="#c0504d"/><path d="M936 232H1168" stroke="#c0504d" stroke-width="7"/><path d="M1192 232l-26 -15v30z" fill="#c0504d"/><g fill="none" stroke="#2e75b6" stroke-width="2.8"><path d="M383 301V448H617" marker-end="url(#sb)"/><path d="M996 236V448H944" marker-end="url(#sb)"/></g><path d="M1196 448H1012" stroke="#141414" stroke-width="2.5" stroke-dasharray="4 4" marker-end="url(#sk)"/><text font-family="IBM Plex Sans,Calibri,Segoe UI,sans-serif" font-size="25" fill="#c0504d" text-anchor="middle" font-weight="400"><tspan x="1070" y="211">Power Output</tspan></text><text font-family="IBM Plex Sans,Calibri,Segoe UI,sans-serif" font-size="25" fill="#141414" text-anchor="middle" font-weight="400"><tspan x="1100" y="328">Measurements</tspan><tspan x="1100" y="364">(v, i, f)</tspan></text><text font-family="IBM Plex Sans,Calibri,Segoe UI,sans-serif" font-size="25" fill="#141414" text-anchor="middle" font-weight="400"><tspan x="437" y="474">Measurements</tspan><tspan x="437" y="510">(v, i, f)</tspan></text><text font-family="IBM Plex Sans,Calibri,Segoe UI,sans-serif" font-size="25" fill="#141414" text-anchor="middle" font-weight="400"><tspan x="1127" y="438">Reference</tspan><tspan x="1127" y="478">commands</tspan></text><rect x="1178" y="12" width="378" height="138" fill="none" stroke="#e02020" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M1227.84 130 L1244.3712 41.68 M1268.16 130 L1251.6288 41.68 M1240.4180869565218 62.8 H1255.5819130434782 M1237.1837217391305 80.08 H1258.8162782608695 M1240.4180869565218 62.8 L1258.8162782608695 80.08 M1255.5819130434782 62.8 L1237.1837217391305 80.08 M1233.5899826086957 99.28 H1262.4100173913043 M1237.1837217391305 80.08 L1262.4100173913043 99.28 M1258.8162782608695 80.08 L1233.5899826086957 99.28 M1230.3556173913043 116.56 H1265.6443826086957 M1233.5899826086957 99.28 L1265.6443826086957 116.56 M1262.4100173913043 99.28 L1230.3556173913043 116.56 M1244.3712 41.68 L1248 34 L1251.6288 41.68 M1223.0016 47.44 H1272.9984 M1223.0016 47.44 v5.76 M1272.9984 47.44 v5.76 M1216.5504 62.8 H1279.4496 M1216.5504 62.8 v5.76 M1279.4496 62.8 v5.76 " fill="none" stroke="#141414" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M1286.304 53.2 l-9.035294117647059 15.811764705882354 h6.776470588235294 l-3.388235294117647 13.552941176470588 l12.423529411764706 -19.2 h-6.776470588235294 z" fill="#141414"/><path d="M1218.9696 74.32 l-9.035294117647059 15.811764705882354 h6.776470588235294 l-3.388235294117647 13.552941176470588 l12.423529411764706 -19.2 h-6.776470588235294 z" fill="#141414"/><rect x="1290" y="72" width="28" height="54" fill="#141414"/><rect x="1294.5" y="78" width="4" height="5" fill="#ffffff"/><rect x="1294.5" y="87" width="4" height="5" fill="#ffffff"/><rect x="1294.5" y="96" width="4" height="5" fill="#ffffff"/><rect x="1294.5" y="105" width="4" height="5" fill="#ffffff"/><rect x="1294.5" y="114" width="4" height="5" fill="#ffffff"/><rect x="1302.0" y="78" width="4" height="5" fill="#ffffff"/><rect x="1302.0" y="87" width="4" height="5" fill="#ffffff"/><rect x="1302.0" y="96" width="4" height="5" fill="#ffffff"/><rect x="1302.0" y="105" width="4" height="5" fill="#ffffff"/><rect x="1302.0" y="114" width="4" height="5" fill="#ffffff"/><rect x="1309.5" y="78" width="4" height="5" fill="#ffffff"/><rect x="1309.5" y="87" width="4" height="5" fill="#ffffff"/><rect x="1309.5" y="96" width="4" height="5" fill="#ffffff"/><rect x="1309.5" y="105" width="4" height="5" fill="#ffffff"/><rect x="1309.5" y="114" width="4" height="5" fill="#ffffff"/><rect x="1286" y="126" width="36" height="4" fill="#141414"/><text font-family="IBM Plex Sans,Calibri,Segoe UI,sans-serif" font-size="25" fill="#141414" text-anchor="middle" font-weight="400"><tspan x="1448" y="112">Energy sector</tspan></text><path d="M1205 222 c2 -14 10 -22 26 -24 l18 -18 c6 -6 14 -9 24 -9 h34 c12 0 22 5 30 14 l12 14 c10 3 16 10 16 22 v6 h-16 a17 17 0 0 0 -34 0 h-60 a17 17 0 0 0 -34 0 z" fill="#141414"/><circle cx="1238" cy="228" r="12" fill="#141414"/><circle cx="1332" cy="228" r="12" fill="#141414"/><circle cx="1238" cy="228" r="5" fill="#ffffff"/><circle cx="1332" cy="228" r="5" fill="#ffffff"/><path d="M1295 184 l-10.0 17.5 h7.5 l-3.75 15.0 l13.75 -21.25 h-7.5 z" fill="#ffffff"/><text font-family="IBM Plex Sans,Calibri,Segoe UI,sans-serif" font-size="25" fill="#141414" text-anchor="middle" font-weight="400"><tspan x="1456" y="218">Electric vehicle</tspan></text><g fill="none" stroke="#141414" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="1222" y="280" width="26" height="46" rx="5"/><line x1="1231" y1="319" x2="1239" y2="319"/><path d="M1266 290 h34 a12 12 0 0 1 0 24 h-34 a12 12 0 0 1 0 -24z"/><path d="M1272 297 v10 M1267 302 h10"/><circle cx="1296" cy="302" r="2.5" fill="#141414"/><rect x="1318" y="298" width="18" height="30" rx="3"/><path d="M1327 298 v-34 a8 8 0 0 1 16 0 v60"/><circle cx="1238" cy="356" r="16"/><circle cx="1238" cy="356" r="4" fill="#141414"/><rect x="1264" y="336" width="34" height="24" rx="3"/><line x1="1272" y1="344" x2="1284" y2="344"/><ellipse cx="1322" cy="350" rx="13" ry="9"/><rect x="1222" y="380" width="30" height="24" rx="3"/><rect x="1236" y="387" width="10" height="10"/><path d="M1266 378 h14 l5 -7 h16 l5 7 h14 v28 h-54z"/><circle cx="1293" cy="392" r="9"/></g><text font-family="IBM Plex Sans,Calibri,Segoe UI,sans-serif" font-size="25" fill="#141414" text-anchor="middle" font-weight="400"><tspan x="1450" y="326">Consumer</tspan><tspan x="1450" y="362">Electronics</tspan></text></svg></div>
+  </div>
+</section>
+
+<section class="areas" id="areas">
+  <div class="wrap">
+    <div class="rise">
+      <p class="kicker">Main research area</p>
+      <h2 class="title">Three areas of work</h2>
+    </div>
+    <div class="cards">
+      <a class="card rise" href="#area-den" style="--d:0">
+        <div class="pic"><svg viewBox="0 0 480 300" role="img" aria-label="PV, fuel cell and redox flow battery feeding the grid through a grid-connected inverter with a control loop"><path d="M128 62 L206 150" stroke="#cfd5e2" stroke-width="2" fill="none"/><path class="dashflow" d="M128 62 L206 150" stroke="#0a86c2" stroke-width="2.5" fill="none"/><path d="M128 150 H206" stroke="#cfd5e2" stroke-width="2" fill="none"/><path class="dashflow" d="M128 150 H206" stroke="#0a86c2" stroke-width="2.5" fill="none"/><path d="M128 238 L206 150" stroke="#cfd5e2" stroke-width="2" fill="none"/><path class="dashflow" d="M128 238 L206 150" stroke="#0a86c2" stroke-width="2.5" fill="none"/><path d="M274 150 H352" stroke="#cfd5e2" stroke-width="2" fill="none"/><path class="dashflow" d="M274 150 H352" stroke="#0a86c2" stroke-width="2.5" fill="none"/><rect x="34" y="36" width="94" height="52" rx="4" fill="#aeb7c9"/><rect x="38" y="40" width="86" height="44" rx="2" fill="#1c5fc4"/><line x1="52.3" y1="40" x2="52.3" y2="84" stroke="#cfe0ff" stroke-opacity=".6"/><line x1="66.7" y1="40" x2="66.7" y2="84" stroke="#cfe0ff" stroke-opacity=".6"/><line x1="81.0" y1="40" x2="81.0" y2="84" stroke="#cfe0ff" stroke-opacity=".6"/><line x1="95.3" y1="40" x2="95.3" y2="84" stroke="#cfe0ff" stroke-opacity=".6"/><line x1="109.7" y1="40" x2="109.7" y2="84" stroke="#cfe0ff" stroke-opacity=".6"/><line x1="38" y1="54.7" x2="124" y2="54.7" stroke="#cfe0ff" stroke-opacity=".6"/><line x1="38" y1="69.3" x2="124" y2="69.3" stroke="#cfe0ff" stroke-opacity=".6"/><text x="81" y="26" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="13" fill="#66728f" text-anchor="middle">PV</text><rect x="34" y="124" width="94" height="52" rx="5" fill="#ffffff" stroke="#66728f" stroke-width="2.5"/><rect x="46" y="132" width="5" height="36" rx="1.5" fill="#0a86c2"/><rect x="56" y="132" width="5" height="36" rx="1.5" fill="#aeb7c9"/><rect x="66" y="132" width="5" height="36" rx="1.5" fill="#0a86c2"/><rect x="76" y="132" width="5" height="36" rx="1.5" fill="#aeb7c9"/><rect x="86" y="132" width="5" height="36" rx="1.5" fill="#0a86c2"/><rect x="96" y="132" width="5" height="36" rx="1.5" fill="#aeb7c9"/><rect x="106" y="132" width="5" height="36" rx="1.5" fill="#0a86c2"/><text x="81" y="114" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="13" fill="#66728f" text-anchor="middle">FUEL CELL</text><rect x="34" y="214" width="30" height="48" rx="6" fill="#e9edf4" stroke="#66728f" stroke-width="2.5"/><rect x="37" y="234" width="24" height="25" rx="3" fill="#0a86c2"/><rect x="98" y="214" width="30" height="48" rx="6" fill="#e9edf4" stroke="#66728f" stroke-width="2.5"/><rect x="101" y="228" width="24" height="31" rx="3" fill="#c8155f"/><rect x="72" y="222" width="18" height="32" rx="2" fill="#ffffff" stroke="#131a30" stroke-width="2.5"/><path d="M81 222 V254" stroke="#131a30" stroke-width="2"/><path d="M64 230 H72 M90 230 H98 M64 246 H72 M90 246 H98" stroke="#66728f" stroke-width="2"/><text x="81" y="282" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="13" fill="#66728f" text-anchor="middle">REDOX BATTERY</text><circle class="pulse" cx="240" cy="150" r="46" fill="#c8155f" fill-opacity=".16"/><circle cx="240" cy="150" r="33" fill="#ffffff" stroke="#c8155f" stroke-width="3"/><path d="M222 150 q9 -18 18 0 t18 0" fill="none" stroke="#131a30" stroke-width="3" stroke-linecap="round"/><text x="240" y="86" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="12" fill="#131a30" text-anchor="middle">GRID-CONNECTED</text><text x="240" y="101" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="12" fill="#131a30" text-anchor="middle">INVERTER</text><rect x="196" y="226" width="88" height="34" rx="5" fill="#ffffff" stroke="#66728f" stroke-width="2.5"/><text x="240" y="248" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="12" fill="#131a30" text-anchor="middle">CONTROL</text><path d="M240 226 V196" stroke="#131a30" stroke-width="2" marker-end="none"/><path d="M234 203 L240 194 L246 203" fill="none" stroke="#131a30" stroke-width="2" stroke-linejoin="round"/><path d="M314 150 V243 H284" fill="none" stroke="#66728f" stroke-width="2" stroke-dasharray="4 5"/><text x="322" y="214" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="12" fill="#66728f" text-anchor="start">v, i, f</text><path d="M384 196 L400 126 L416 196 M378 150 H422 M385 168 H415 M391 150 L412 180 M409 150 L388 180 M400 126 V114" fill="none" stroke="#131a30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="400" y="222" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="13" fill="#66728f" text-anchor="middle">GRID</text></svg></div>
+        <h3>Advanced Control of Power Electronic Converters</h3>
+        <p>Grid-forming and grid-connected inverter control for PV, fuel cells and redox flow batteries.</p>
+        <span class="go">Research Area →</span>
+      </a>
+      <a class="card rise" href="#area-mpc" style="--d:1">
+        <div class="pic"><svg viewBox="0 0 480 300" role="img" aria-label="Isolated DC-DC converter: DC to AC stage, transformer with two facing four-turn windings and polarity dots, AC to DC stage, with phase-shifted switching waveforms"><text x="240" y="34" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="12" fill="#131a30" text-anchor="middle">ISOLATED DC-DC CONVERTER</text><path d="M24 112 H96" stroke="#cfd5e2" stroke-width="2" fill="none"/><path class="dashflow" d="M24 112 H96" stroke="#0a86c2" stroke-width="2.5" fill="none"/><path d="M384 112 H456" stroke="#cfd5e2" stroke-width="2" fill="none"/><path class="dashflow" d="M384 112 H456" stroke="#0a86c2" stroke-width="2.5" fill="none"/><text x="24" y="98" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="12" fill="#66728f" text-anchor="start">DC</text><text x="456" y="98" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="12" fill="#66728f" text-anchor="end">DC</text><rect x="96" y="74" width="76" height="76" rx="5" fill="#ffffff" stroke="#0a86c2" stroke-width="2.5"/><path d="M96 150 L172 74" stroke="#0a86c2" stroke-width="2.5"/><path d="M108 93 H128 M108 101 H128" stroke="#0a86c2" stroke-width="2.5" stroke-linecap="round"/><path d="M140 128 q5 -12 10 0 t10 0" fill="none" stroke="#0a86c2" stroke-width="2.5" stroke-linecap="round"/><rect x="308" y="74" width="76" height="76" rx="5" fill="#ffffff" stroke="#c8155f" stroke-width="2.5"/><path d="M308 150 L384 74" stroke="#c8155f" stroke-width="2.5"/><path d="M320 97 q5 -12 10 0 t10 0" fill="none" stroke="#c8155f" stroke-width="2.5" stroke-linecap="round"/><path d="M352 124 H372 M352 132 H372" stroke="#c8155f" stroke-width="2.5" stroke-linecap="round"/><text x="134" y="170" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="12" fill="#66728f" text-anchor="middle">DC / AC</text><text x="346" y="170" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="12" fill="#66728f" text-anchor="middle">AC / DC</text><rect class="pulse" x="198" y="56" width="84" height="112" rx="12" fill="#c8155f" fill-opacity=".1"/><path d="M172 92 H188 V72 H225 a10 10 0 0 1 0 20 a10 10 0 0 1 0 20 a10 10 0 0 1 0 20 a10 10 0 0 1 0 20 H188 V132 H172" fill="none" stroke="#131a30" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M308 92 H292 V72 H255 a10 10 0 0 0 0 20 a10 10 0 0 0 0 20 a10 10 0 0 0 0 20 a10 10 0 0 0 0 20 H292 V132 H308" fill="none" stroke="#131a30" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="214" cy="83" r="3.5" fill="#131a30"/><circle cx="266" cy="83" r="3.5" fill="#131a30"/><path d="M60 240 H66 V222 H96 V240 H126 V222 H156 V240 H186 V222 H210" fill="none" stroke="#0a86c2" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 274 H80 V256 H110 V274 H140 V256 H170 V274 H200 V256 H210" fill="none" stroke="#c8155f" stroke-width="2.5" stroke-linejoin="round"/><text x="52" y="234" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="12" fill="#66728f" text-anchor="end">v₁</text><text x="52" y="268" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="12" fill="#66728f" text-anchor="end">v₂</text><text x="232" y="250" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="12" fill="#131a30" text-anchor="start">PHASE SHIFT</text><text x="232" y="268" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="12" fill="#66728f" text-anchor="start">DAB · LLC</text><rect x="352" y="228" width="96" height="44" rx="6" fill="#ffffff" stroke="#66728f" stroke-width="2"/><text x="400" y="246" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="11" fill="#131a30" text-anchor="middle">HIGH POWER</text><text x="400" y="262" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="11" fill="#131a30" text-anchor="middle">DENSITY</text></svg></div>
+        <h3><span class="nb">High-Efficiency,</span> <span class="nb">High-Power-Density</span> Power Electronic Converters</h3>
+        <p>Isolated DC-DC converters such as DAB and LLC, with planar magnetics for high power density.</p>
+        <span class="go">Research Area →</span>
+      </a>
+      <a class="card rise" href="#area-fd" style="--d:2">
+        <div class="pic"><svg viewBox="0 0 480 300" role="img" aria-label="Current waveform with an arc fault burst detected by an edge AI chip"><path d="M40 30 V250 H450" fill="none" stroke="#cfd5e2" stroke-width="2"/><path d="M40 85 H450" stroke="#cfd5e2" stroke-dasharray="2 6"/><path d="M40 140 H450" stroke="#cfd5e2" stroke-dasharray="2 6"/><path d="M40 195 H450" stroke="#cfd5e2" stroke-dasharray="2 6"/><path d="M40.0 140.0 L42.0 142.0 L44.0 144.0 L46.0 146.0 L48.0 148.0 L50.0 149.9 L52.0 151.9 L54.0 153.8 L56.0 155.7 L58.0 157.6 L60.0 159.5 L62.0 161.3 L64.0 163.2 L66.0 164.9 L68.0 166.7 L70.0 168.4 L72.0 170.0 L74.0 171.6 L76.0 173.2 L78.0 174.7 L80.0 176.2 L82.0 177.6 L84.0 178.9 L86.0 180.2 L88.0 181.5 L90.0 182.6 L92.0 183.8 L94.0 184.8 L96.0 185.8 L98.0 186.7 L100.0 187.5 L102.0 188.3 L104.0 189.0 L106.0 189.7 L108.0 190.2 L110.0 190.7 L112.0 191.1 L114.0 191.4 L116.0 191.7 L118.0 191.9 L120.0 192.0 L122.0 192.0 L124.0 191.9 L126.0 191.8 L128.0 191.6 L130.0 191.3 L132.0 191.0 L134.0 190.5 L136.0 190.0 L138.0 189.5 L140.0 188.8 L142.0 188.1 L144.0 187.3 L146.0 186.4 L148.0 185.5 L150.0 184.5 L152.0 183.4 L154.0 182.3 L156.0 181.1 L158.0 179.8 L160.0 178.5 L162.0 177.1 L164.0 175.7 L166.0 174.2 L168.0 172.7 L170.0 171.1 L172.0 169.5 L174.0 167.8 L176.0 166.1 L178.0 164.4 L180.0 162.6 L182.0 160.8 L184.0 158.9 L186.0 157.0 L188.0 155.2 L190.0 153.2 L192.0 151.3 L194.0 149.3 L196.0 147.4 L198.0 145.3 L200.0 143.3 L202.0 141.5 L204.0 139.0 L206.0 138.0 L208.0 134.6 L210.0 134.2 L212.0 130.9 L214.0 129.2 L216.0 128.9 L218.0 122.6 L220.0 128.2 L222.0 116.2 L224.0 125.2 L226.0 114.8 L228.0 115.4 L230.0 121.3 L232.0 99.4 L234.0 130.3 L236.0 87.5 L238.0 127.9 L240.0 94.1 L242.0 103.9 L244.0 120.7 L246.0 68.5 L248.0 145.9 L250.0 50.5 L252.0 140.3 L254.0 71.6 L256.0 97.4 L258.0 119.4 L260.0 47.3 L262.0 152.8 L264.0 31.5 L266.0 141.0 L268.0 61.7 L270.0 94.4 L272.0 108.8 L274.0 52.9 L276.0 132.8 L278.0 46.3 L280.0 120.7 L282.0 69.7 L284.0 91.8 L286.0 96.2 L288.0 72.4 L290.0 106.3 L292.0 72.1 L294.0 100.7 L296.0 82.7 L298.0 91.2 L300.0 92.1 L302.0 87.0 L304.0 95.6 L306.0 88.6 L308.0 95.4 L310.0 92.6 L312.0 95.2 L314.0 96.1 L316.0 96.4 L318.0 98.6 L320.0 98.9 L322.0 100.9 L324.0 101.8 L326.0 103.4 L328.0 104.8 L330.0 106.2 L332.0 107.8 L334.0 109.4 L336.0 111.0 L338.0 112.7 L340.0 114.4 L342.0 116.2 L344.0 118.0 L346.0 119.8 L348.0 121.7 L350.0 123.6 L352.0 125.5 L354.0 127.4 L356.0 129.4 L358.0 131.3 L360.0 133.3 L362.0 135.3 L364.0 137.3 L366.0 139.3 L368.0 141.3 L370.0 143.3 L372.0 145.3 L374.0 147.3 L376.0 149.2 L378.0 151.2 L380.0 153.1 L382.0 155.1 L384.0 157.0 L386.0 158.8 L388.0 160.7 L390.0 162.5 L392.0 164.3 L394.0 166.0 L396.0 167.8 L398.0 169.4 L400.0 171.0 L402.0 172.6 L404.0 174.2 L406.0 175.6 L408.0 177.1 L410.0 178.4 L412.0 179.8 L414.0 181.0 L416.0 182.2 L418.0 183.4 L420.0 184.4 L422.0 185.4 L424.0 186.4 L426.0 187.2 L428.0 188.0 L430.0 188.8 L432.0 189.4 L434.0 190.0 L436.0 190.5 L438.0 191.0 L440.0 191.3 L442.0 191.6 L444.0 191.8 L446.0 191.9 L448.0 192.0 L450.0 192.0" fill="none" stroke="#66728f" stroke-width="3" stroke-linejoin="round"/><path d="M214.0 129.2 L216.0 128.9 L218.0 122.6 L220.0 128.2 L222.0 116.2 L224.0 125.2 L226.0 114.8 L228.0 115.4 L230.0 121.3 L232.0 99.4 L234.0 130.3 L236.0 87.5 L238.0 127.9 L240.0 94.1 L242.0 103.9 L244.0 120.7 L246.0 68.5 L248.0 145.9 L250.0 50.5 L252.0 140.3 L254.0 71.6 L256.0 97.4 L258.0 119.4 L260.0 47.3 L262.0 152.8 L264.0 31.5 L266.0 141.0 L268.0 61.7 L270.0 94.4 L272.0 108.8 L274.0 52.9 L276.0 132.8 L278.0 46.3 L280.0 120.7 L282.0 69.7 L284.0 91.8 L286.0 96.2 L288.0 72.4 L290.0 106.3 L292.0 72.1 L294.0 100.7 L296.0 82.7 L298.0 91.2 L300.0 92.1 L302.0 87.0 L304.0 95.6 L306.0 88.6 L308.0 95.4 L310.0 92.6" fill="none" stroke="#c8155f" stroke-width="3" stroke-linejoin="round"/><g class="scan"><path d="M44 34 V248" stroke="#0a86c2" stroke-width="2" stroke-opacity=".7"/></g><path d="M262 44 V250" stroke="#c8155f" stroke-width="2" stroke-dasharray="5 6"/><circle class="pulse" cx="262" cy="140" r="26" fill="none" stroke="#c8155f" stroke-width="3"/><circle cx="262" cy="140" r="6" fill="#c8155f"/><rect x="296" y="36" width="150" height="30" rx="4" fill="#fde8f0" stroke="#c8155f" stroke-width="2"/><text x="371" y="56" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-size="12" font-weight="600" letter-spacing=".06em" fill="#131a30" text-anchor="middle">FAULT DETECTED</text><path d="M150 226 H262 V172" fill="none" stroke="#cfd5e2" stroke-width="2"/><path class="dashflow" d="M150 226 H262 V172" fill="none" stroke="#0a86c2" stroke-width="2.5"/><rect x="62" y="204" width="88" height="42" rx="6" fill="#131a30"/><path d="M74 198 V204 M74 246 V252" stroke="#131a30" stroke-width="3" stroke-linecap="round"/><path d="M90 198 V204 M90 246 V252" stroke="#131a30" stroke-width="3" stroke-linecap="round"/><path d="M106 198 V204 M106 246 V252" stroke="#131a30" stroke-width="3" stroke-linecap="round"/><path d="M122 198 V204 M122 246 V252" stroke="#131a30" stroke-width="3" stroke-linecap="round"/><path d="M138 198 V204 M138 246 V252" stroke="#131a30" stroke-width="3" stroke-linecap="round"/><path d="M56 216 H62 M56 234 H62 M150 216 H156 M150 234 H156" stroke="#131a30" stroke-width="3" stroke-linecap="round"/><text x="106" y="230" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="12" fill="#ffffff" text-anchor="middle">EDGE AI</text><text x="62" y="274" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-weight="600" letter-spacing=".06em" font-size="11" fill="#66728f" text-anchor="start">ON-DEVICE DIAGNOSIS</text><text x="450" y="270" font-family="IBM Plex Sans,Segoe UI,sans-serif" font-size="11" font-weight="600" letter-spacing=".06em" fill="#66728f" text-anchor="end">TIME</text></svg></div>
+        <h3>Fault Diagnosis and Condition Monitoring</h3>
+        <p>Arc fault detection, condition monitoring and predictive maintenance running on edge devices.</p>
+        <span class="go">Research Area →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="detail" id="research">
+  <div class="wrap">
+    <article class="area rise" id="area-den">
+      <p class="kicker">Research area 01</p>
+      <h2 class="title">Advanced Control of Power Electronic Converters</h2>
+      <p class="lead">Grid-forming and grid-connected inverter control for PV, fuel cells and redox flow batteries.</p>
+      <div class="shot quad">
+        <figure><div class="pic2"><canvas id="cvGfm" role="img" aria-label="Animated fuel cell grid-forming control: after a grid frequency drop the DC-link capacitor supplies the difference between inverter power and fuel cell power, and the DC-link voltage dips"></canvas></div><figcaption><b>Grid-forming control of fuel cell converters</b><span>When the grid frequency drops, the DC-link capacitor releases its energy first, like a rotor, while the fuel cell power follows.</span></figcaption></figure>
+        <figure><div class="pic2"><canvas id="cvSvm" role="img" aria-label="Animated three-level space vector diagram: the reference vector rotates and the dwell times of the three nearest vectors change"></canvas></div><figcaption><b>Model predictive control of 3L-ANPC inverters</b><span>The controller picks the three nearest voltage vectors and their dwell times every sampling period.</span></figcaption></figure>
+        <figure><div class="pic2"><canvas id="cvPv" role="img" aria-label="Animated power-voltage curve under partial shading: one sample per region, then tracking of the global maximum power point"></canvas></div><figcaption><b>AI-based MPPT for PV under partial shading</b><span>One sample per region decides where the global peak is, then the converter tracks it.</span></figcaption></figure>
+        <figure><div class="pic2"><canvas id="cvApf" role="img" aria-label="Animated waveforms: nonlinear load current plus active power filter current gives a sinusoidal grid current"></canvas></div><figcaption><b>Active power filters</b><span>The filter injects the harmonic part of the load current, so the grid supplies a clean sine wave.</span></figcaption></figure>
+      </div>
+    </article>
+    <article class="area rise" id="area-mpc">
+      <p class="kicker">Research area 02</p>
+      <h2 class="title"><span class="nb">High-Efficiency,</span> <span class="nb">High-Power-Density</span> Power Electronic Converters</h2>
+      <p class="lead">Isolated DC-DC converters such as DAB and LLC, with planar transformers designed for high efficiency and high power density.</p>
+      <div class="duo">
+        <figure class="shot"><img src="area2-transformer-flux.webp" width="1400" height="823" loading="lazy" alt="Animated magnetic flux density simulation of a planar transformer"><figcaption>Transformer flux density simulation</figcaption></figure>
+        <figure class="shot"><img src="area2-dab-watercooled.gif" width="1248" height="716" loading="lazy" alt="Animated view of a water-cooled dual active bridge converter prototype with coolant circulating through the reservoir"><figcaption>Water-cooled DAB converter</figcaption></figure>
+        <figure class="shot wide"><img src="area2-llc-board.jpg" width="1400" height="768" loading="lazy" alt="LLC converter board designed by APES Lab"><figcaption>LLC converter prototype board</figcaption></figure>
+      </div>
+    </article>
+    <article class="area rise" id="area-fd">
+      <p class="kicker">Research area 03</p>
+      <h2 class="title">Fault Diagnosis and Condition Monitoring</h2>
+      <p class="lead">Arc fault detection, Edge AI and reliability diagnosis for predictive maintenance.</p>
+      <div class="shot"><img src="area-fd.png" width="2044" height="873" loading="lazy" alt="Research overview figure for fault detection"></div>
+    </article>
+  </div>
+</section>
+
+<section class="quote">
+  <p class="rise">Power Electronics - The use of electronics devices to <b>control and convert</b> electric power !</p>
+</section>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="logos"><img src="footer-logos-light.png" alt="POSTECH, Pohang University of Science and Technology. APES, Advanced Power Electronics and System Lab"></div>
+    <div class="foot-text">
+      <span class="row"><span>37673, 경북 포항시 남구 청암로 77 공학2동</span><span>TEL. 054-279-2214</span><span>E-Mail. sychae(a)postech.ac.kr</span></span>
+      <span>COPYRIGHT 2016 Pohang University of Science and Technology. ALL RIGHTS RESERVED.</span>
+      <a target="_blank" rel="noopener" href="https://www.postech.ac.kr/kor/usage-guide/privacy_policy.do">개인정보처리방침</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = {matches:false}; /* motion demo: plays by default, the button in the note stops it */
+  /* scroll reveal: content is visible without script or observer support */
+  var rises = [].slice.call(document.querySelectorAll('.rise'));
+  if ('IntersectionObserver' in window && !reduce.matches) {
+    var io = new IntersectionObserver(function(es){ es.forEach(function(en){ if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, {threshold:.15});
+    rises.forEach(function(el){ io.observe(el); });
+  } else { rises.forEach(function(el){ el.classList.add('in'); }); }
+
+  /* hero slides */
+  var slides = [].slice.call(document.querySelectorAll('.slide')), dotsBox = document.getElementById('dots');
+  var cur = 0, prevScene = 0, fadeStart = -1e9, timer = null, HOLD = 6500;
+  var dots = slides.map(function(_, i){
+    var b = document.createElement('button'); b.className = 'dot'; b.setAttribute('aria-label', 'Slide ' + (i + 1));
+    b.appendChild(document.createElement('i')); b.addEventListener('click', function(){ go(i, true); }); dotsBox.appendChild(b); return b;
+  });
+  function paintDots(){ dots.forEach(function(d, i){ d.classList.remove('run'); d.classList.toggle('on', i === cur); }); if (!reduce.matches) { void dots[cur].offsetWidth; dots[cur].classList.add('run'); } }
+  function go(i, user){
+    i = (i + slides.length) % slides.length; if (i === cur) return;
+    prevScene = cur; cur = i; fadeStart = performance.now();
+    slides.forEach(function(s, k){ s.classList.toggle('on', k === cur); });
+    paintDots(); schedule();
+    if (reduce.matches) draw(performance.now());
+  }
+  function schedule(){ clearTimeout(timer); if (!reduce.matches) timer = setTimeout(function(){ go(cur + 1); }, HOLD); }
+  document.getElementById('prev').addEventListener('click', function(){ go(cur - 1, true); });
+  document.getElementById('next').addEventListener('click', function(){ go(cur + 1, true); });
+  document.getElementById('hero').addEventListener('keydown', function(e){ if (e.key === 'ArrowLeft') go(cur - 1, true); if (e.key === 'ArrowRight') go(cur + 1, true); });
+
+  /* hero canvas: four drawn scenes that cross-fade with the slides */
+  var cv = document.getElementById('cv'), c = cv.getContext('2d'), W = 0, H = 0;
+  var MAG, CY, SOFT, LINE, INK, GRID, PWM, BOX, BGRGB, OK;
+  function setPal(dark){
+    if (dark) { MAG = '#e6327d'; CY = '#4cc9f0'; SOFT = '#8b9cc9'; LINE = '#2c3961'; INK = '#ffffff'; GRID = '#18213f'; PWM = '#3d4d82'; BOX = '#0f1730'; BGRGB = '10,15,30'; OK = '#36d07a'; }
+    else { MAG = '#c8155f'; CY = '#0a86c2'; SOFT = '#7f8aa6'; LINE = '#cdd3e0'; INK = '#131a30'; GRID = '#dde1ea'; PWM = '#a9b2c8'; BOX = '#ffffff'; BGRGB = '242,243,246'; OK = '#1e9e5a'; }
+  }
+  setPal(document.documentElement.classList.contains('dark'));
+  function size(){ var r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); if (reduce.matches) draw(0); }
+  window.addEventListener('resize', size);
+  var seed = 11; function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  var nodes = []; while (nodes.length < 34) { var nx = .3 + rnd() * .68, ny = .12 + rnd() * .78; if (nodes.every(function(n){ return Math.hypot((n.x - nx) * 2, n.y - ny) > .11; })) nodes.push({x:nx, y:ny, k:nodes.length}); }
+  var links = []; nodes.forEach(function(a, i){ nodes.map(function(b, j){ return {j:j, d:Math.hypot((a.x - b.x) * 2, a.y - b.y)}; }).sort(function(p, q){ return p.d - q.d; }).slice(1, 3).forEach(function(o){ if (!links.some(function(l){ return (l.a === i && l.b === o.j) || (l.a === o.j && l.b === i); })) links.push({a:i, b:o.j, o:rnd()}); }); });
+
+  function dotsGrid(){ c.fillStyle = GRID; for (var y = 16; y < H; y += 32) for (var x = 16; x < W; x += 32) c.fillRect(x, y, 2, 2); }
+  function waves(t){
+    var mid = H * .7, A = Math.min(H * .13, 90), P = Math.max(W / 3, 360);
+    c.strokeStyle = LINE; c.lineWidth = 1; c.beginPath(); c.moveTo(0, mid); c.lineTo(W, mid); c.stroke();
+    [[0, MAG, 4.2, .95], [2.094, CY, 3.6, .8], [4.189, SOFT, 3.6, .55]].forEach(function(p){
+      c.globalAlpha *= p[3]; c.strokeStyle = p[1]; c.lineWidth = p[2]; c.beginPath();
+      for (var x = 0; x <= W; x += 6) { var y = mid + A * Math.sin(x / P * 6.283 + p[0] + t * 1.1); x ? c.lineTo(x, y) : c.moveTo(x, y); }
+      c.stroke(); c.globalAlpha /= p[3];
+    });
+    var px = ((t * .16) % 1.2) * W; c.strokeStyle = INK; c.lineWidth = 5.5; c.lineCap = 'round'; c.beginPath();
+    for (var x2 = px - 70; x2 <= px; x2 += 6) { var y2 = mid + A * Math.sin(x2 / P * 6.283 + t * 1.1); x2 === px - 70 ? c.moveTo(x2, y2) : c.lineTo(x2, y2); } c.stroke();
+    c.strokeStyle = PWM; c.lineWidth = 1.5; c.beginPath(); var y0 = H - 54, y1 = H - 24, off = (t * 30) % 40;
+    for (var x3 = -40 - off; x3 < W + 40; x3 += 40) { var du = .5 + .4 * Math.sin((x3 + off) / P * 6.283 + t * 1.1), s = x3 + 20 * (1 - du); c.moveTo(x3, y1); c.lineTo(s, y1); c.lineTo(s, y0); c.lineTo(s + 40 * du, y0); c.lineTo(s + 40 * du, y1); c.lineTo(x3 + 40, y1); } c.stroke();
+  }
+  function network(t){
+    c.lineWidth = 1.5; c.strokeStyle = LINE; c.beginPath();
+    links.forEach(function(l){ c.moveTo(nodes[l.a].x * W, nodes[l.a].y * H); c.lineTo(nodes[l.b].x * W, nodes[l.b].y * H); }); c.stroke();
+    links.forEach(function(l, i){ var f = (t * .22 + l.o) % 1, a = nodes[l.a], b = nodes[l.b]; c.fillStyle = i % 3 ? CY : INK; c.beginPath(); c.arc((a.x + (b.x - a.x) * f) * W, (a.y + (b.y - a.y) * f) * H, 3, 0, 6.283); c.fill(); });
+    nodes.forEach(function(n){ var big = n.k % 5 === 0; c.fillStyle = big ? MAG : (n.k % 5 === 2 ? CY : SOFT); c.beginPath(); c.arc(n.x * W, n.y * H, big ? 8 + 1.5 * Math.sin(t * 2 + n.k) : 4.5, 0, 6.283); c.fill(); });
+  }
+  function rr(x, y, w, h, r){ c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
+  function modules(t){
+    var mx = W * .5, mw = Math.max(150, Math.min(W * .15, 220)), top = H * .15, bot = H * .87, gh = (bot - top) / 3, mh = gh * .72, r, i, j, n = 0;
+    var xin = Math.max(mx + mw + 70, W * .74), xh = xin + (W * .93 - xin) * .5, xo = W * .93, cyc = [], hid = [], out = [top + gh * 1.0, top + gh * 2.0];
+    for (r = 0; r < 3; r++) cyc.push(top + gh * r + gh / 2);
+    for (i = 0; i < 4; i++) hid.push(top + gh * .35 + i * (bot - top - gh * .7) / 3);
+    c.font = '600 11px "IBM Plex Sans", sans-serif'; c.textBaseline = 'middle';
+    c.fillStyle = SOFT; c.textAlign = 'left'; c.fillText('CONVERTER MODULES', mx, top - 14); c.textAlign = 'center'; c.fillText('AI-BASED DIAGNOSIS', xh, top - 14);
+    c.strokeStyle = LINE; c.lineWidth = 2; c.beginPath(); c.moveTo(mx - 30, cyc[0]); c.lineTo(mx - 30, cyc[2]); for (r = 0; r < 3; r++) { c.moveTo(mx - 30, cyc[r]); c.lineTo(mx, cyc[r]); } c.stroke();
+    for (r = 0; r < 3; r++) {
+      var by = cyc[r] - mh / 2, hot = r === 2, col = hot ? MAG : CY, cx = mx + mw * .3, sx = mx + mw * .66, y1 = by + mh * .26, y2 = by + mh * .82, ym = (y1 + y2) / 2;
+      c.fillStyle = BOX; rr(mx, by, mw, mh, 9); c.fill(); c.strokeStyle = hot ? MAG : SOFT; c.lineWidth = 2; rr(mx, by, mw, mh, 9); c.stroke();
+      c.fillStyle = SOFT; c.textAlign = 'left'; c.fillText('MODULE ' + (r + 1), mx + 10, by + 13);
+      c.strokeStyle = col; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath();
+      c.moveTo(cx, y1); c.lineTo(cx, ym - 4); c.moveTo(cx, ym + 4); c.lineTo(cx, y2); c.moveTo(cx - 10, ym - 4); c.lineTo(cx + 10, ym - 4); c.moveTo(cx - 10, ym + 4); c.lineTo(cx + 10, ym + 4);
+      c.moveTo(cx, y1); c.lineTo(sx, y1); c.moveTo(cx, y2); c.lineTo(sx, y2);
+      var q = (ym - y1) * .3; c.moveTo(sx, y1); c.lineTo(sx, y1 + q); c.lineTo(sx + 8, ym - q - 2); c.moveTo(sx, ym - q); c.lineTo(sx, ym + q); c.lineTo(sx + 8, y2 - q - 2); c.moveTo(sx, y2 - q); c.lineTo(sx, y2);
+      c.moveTo(sx, ym); c.lineTo(mx + mw, ym); c.stroke();
+      c.fillStyle = col; c.beginPath(); c.arc(sx, ym, 3, 0, 6.283); c.fill();
+      c.setLineDash([4, 6]); c.strokeStyle = col; c.lineWidth = 1.8; c.beginPath(); c.moveTo(mx + mw, cyc[r]); c.lineTo(xin, cyc[r]); c.stroke(); c.setLineDash([]);
+      var f = (t * .45 + r * .31) % 1; c.fillStyle = col; c.beginPath(); c.arc(mx + mw + f * (xin - mx - mw), cyc[r], 3.5, 0, 6.283); c.fill();
+    }
+    c.lineWidth = 1.2; c.strokeStyle = LINE; c.beginPath();
+    for (i = 0; i < 3; i++) for (j = 0; j < 4; j++) { c.moveTo(xin, cyc[i]); c.lineTo(xh, hid[j]); }
+    for (j = 0; j < 4; j++) for (i = 0; i < 2; i++) { c.moveTo(xh, hid[j]); c.lineTo(xo, out[i]); }
+    c.stroke();
+    for (i = 0; i < 3; i++) for (j = 0; j < 4; j++) { n++; if ((n * 7) % 5 < 2) { var g = (t * .55 + n * .17) % 1; c.fillStyle = i === 2 ? MAG : CY; c.beginPath(); c.arc(xin + (xh - xin) * g, cyc[i] + (hid[j] - cyc[i]) * g, 2.6, 0, 6.283); c.fill(); } }
+    for (j = 0; j < 4; j++) for (i = 0; i < 2; i++) { n++; if ((n * 3) % 4 < 2) { var g2 = (t * .55 + n * .21) % 1; c.fillStyle = i === 0 ? MAG : CY; c.beginPath(); c.arc(xh + (xo - xh) * g2, hid[j] + (out[i] - hid[j]) * g2, 2.6, 0, 6.283); c.fill(); } }
+    function node(x, y, rad, col, k){ c.fillStyle = BOX; c.beginPath(); c.arc(x, y, rad, 0, 6.283); c.fill(); var al = .2 + .6 * Math.abs(Math.sin(t * 1.8 + k)); c.globalAlpha *= al; c.fillStyle = col; c.beginPath(); c.arc(x, y, rad, 0, 6.283); c.fill(); c.globalAlpha /= al; c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.arc(x, y, rad, 0, 6.283); c.stroke(); }
+    for (i = 0; i < 3; i++) node(xin, cyc[i], 9, i === 2 ? MAG : CY, i);
+    for (j = 0; j < 4; j++) node(xh, hid[j], 8, CY, j + 3);
+    node(xo, out[0], 12, MAG, 8); node(xo, out[1], 12, CY, 9);
+    var pr = 18 + 6 * Math.abs(Math.sin(t * 2.2)); c.strokeStyle = MAG; c.lineWidth = 1.5; c.globalAlpha *= .5; c.beginPath(); c.arc(xo, out[0], pr, 0, 6.283); c.stroke(); c.globalAlpha /= .5;
+    c.textAlign = 'center'; c.fillStyle = MAG; c.fillText('HEALTH', xo, out[0] - 30); c.fillStyle = SOFT; c.fillText('RUL', xo, out[1] + 28);
+    c.textAlign = 'left';
+  }
+  function faultXs(t){ return [0, 1, 2].map(function(k){ return (1.15 - ((t * .11 + k * 1.3 / 3) % 1.3)) * W; }); }
+  function faultNear(t, xd){ return Math.max.apply(null, faultXs(t).map(function(xf){ return Math.max(0, 1 - Math.abs(xf - xd) / 160); })); }
+  function fault(t){
+    var mid = H * .62, A = Math.min(H * .14, 90), k = 6.283 / Math.max(W / 4, 280), xfs = faultXs(t), xd = W * .7;
+    c.strokeStyle = LINE; c.lineWidth = 1; c.beginPath(); c.moveTo(0, mid); c.lineTo(W, mid); c.stroke();
+    c.lineWidth = 2.5; c.lineJoin = 'round';
+    for (var pass = 0; pass < 2; pass++) {
+      c.strokeStyle = pass ? MAG : SOFT; c.beginPath(); var started = false;
+      for (var x = 0; x <= W; x += 3) { var env = Math.max(Math.exp(-Math.pow((x - xfs[0]) / 70, 2)), Math.exp(-Math.pow((x - xfs[1]) / 70, 2)), Math.exp(-Math.pow((x - xfs[2]) / 70, 2))), y = mid + A * Math.sin(x * k + t * 2) + env * A * 1.3 * Math.sin(x * .45);
+        if (pass && env < .08) { started = false; continue; } if (!started) { c.moveTo(x, y); started = true; } else c.lineTo(x, y); }
+      c.stroke();
+    }
+    var near = faultNear(t, xd);
+    c.setLineDash([4, 8]); c.strokeStyle = CY; c.lineWidth = 2; c.beginPath(); c.moveTo(xd, H * .2); c.lineTo(xd, H * .92); c.stroke(); c.setLineDash([]);
+    c.strokeStyle = near > .05 ? MAG : CY; c.lineWidth = 2 + near * 2; c.beginPath(); c.arc(xd, mid, 12 + near * 26, 0, 6.283); c.stroke();
+    if (near > .05) { c.globalAlpha *= near * .5; c.beginPath(); c.arc(xd, mid, 30 + near * 60, 0, 6.283); c.stroke(); c.globalAlpha /= near * .5; }
+  }
+  function flowDots(x1, y1, x2, y2, n, sp, ph, col){ for (var q = 0; q < n; q++) { var f = (t0 * sp + ph + q / n) % 1; c.fillStyle = col; c.beginPath(); c.arc(x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, 3, 0, 6.283); c.fill(); } }
+  var t0 = 0;
+  function gridctl(t){
+    t0 = t;
+    var x0 = W * .56, bw = Math.max(110, Math.min(W * .1, 160)), bh = Math.max(44, Math.min(H * .13, 62)), ys = [H * .22, H * .47, H * .72], xi = W * .78, yi = H * .47, R = Math.max(30, Math.min(H * .085, 44)), xg = W * .955, i, k, x;
+    var names = ['PV', 'FUEL CELL', 'REDOX BATTERY'];
+    c.font = '600 11px "IBM Plex Sans", sans-serif'; c.textBaseline = 'middle'; c.lineCap = 'round';
+    for (i = 0; i < 3; i++) { c.strokeStyle = LINE; c.lineWidth = 2; c.beginPath(); c.moveTo(x0 + bw, ys[i]); c.lineTo(xi - R, yi); c.stroke(); flowDots(x0 + bw, ys[i], xi - R, yi, 3, .32, i * .21, CY); }
+    for (i = 0; i < 3; i++) {
+      var by = ys[i] - bh / 2, ix = x0 + bw * .5, iw = bw * .62, ih = bh * .56, lx = ix - iw / 2, ty = ys[i] - ih / 2;
+      c.fillStyle = BOX; rr(x0, by, bw, bh, 9); c.fill(); c.strokeStyle = SOFT; c.lineWidth = 2; rr(x0, by, bw, bh, 9); c.stroke();
+      c.fillStyle = SOFT; c.textAlign = 'left'; c.fillText(names[i], x0, by - 12);
+      if (i === 0) { c.fillStyle = '#1c5fc4'; rr(lx, ty, iw, ih, 3); c.fill(); c.strokeStyle = 'rgba(207,224,255,.7)'; c.lineWidth = 1; c.beginPath(); for (k = 1; k < 6; k++) { c.moveTo(lx + iw * k / 6, ty); c.lineTo(lx + iw * k / 6, ty + ih); } for (k = 1; k < 3; k++) { c.moveTo(lx, ty + ih * k / 3); c.lineTo(lx + iw, ty + ih * k / 3); } c.stroke(); }
+      if (i === 1) { for (k = 0; k < 7; k++) { c.fillStyle = k % 2 ? LINE : CY; var al = k % 2 ? 1 : .45 + .55 * Math.abs(Math.sin(t * 1.6 + k)); c.globalAlpha *= al; rr(lx + iw * k / 7 + 2, ty, iw / 7 - 4, ih, 2); c.fill(); c.globalAlpha /= al; } }
+      if (i === 2) { var tw = iw * .26, lv = .5 + .22 * Math.sin(t * .9); c.lineWidth = 2;
+        [[lx, CY, lv], [lx + iw - tw, MAG, 1 - lv]].forEach(function(p){ c.fillStyle = p[1]; rr(p[0], ty + ih * (1 - p[2]), tw, ih * p[2], 3); c.fill(); c.strokeStyle = SOFT; rr(p[0], ty, tw, ih, 4); c.stroke(); });
+        c.strokeStyle = INK; rr(ix - iw * .09, ty + ih * .12, iw * .18, ih * .76, 2); c.stroke(); c.strokeStyle = SOFT; c.beginPath(); c.moveTo(lx + tw, ys[i]); c.lineTo(ix - iw * .09, ys[i]); c.moveTo(ix + iw * .09, ys[i]); c.lineTo(lx + iw - tw, ys[i]); c.stroke(); }
+    }
+    var A = Math.min(H * .06, 34), P = Math.max((xg - xi) / 2.2, 90);
+    [[0, MAG, 3.4, .95], [2.094, CY, 3, .8], [4.189, SOFT, 3, .6]].forEach(function(p){ c.globalAlpha *= p[3]; c.strokeStyle = p[1]; c.lineWidth = p[2]; c.beginPath(); for (x = xi + R; x <= xg; x += 4) { var e = Math.min(1, (x - xi - R) / 46), y = yi + A * e * Math.sin((x - xi) / P * 6.283 - t * 3 + p[0]); x === xi + R ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); c.globalAlpha /= p[3]; });
+    c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); c.moveTo(xg, yi - A * 1.9); c.lineTo(xg, yi + A * 1.9); c.stroke(); c.fillStyle = SOFT; c.textAlign = 'center'; c.fillText('GRID', xg, yi - A * 1.9 - 14);
+    var hr = R + 10 + 4 * Math.sin(t * 2); c.globalAlpha *= .16; c.fillStyle = MAG; c.beginPath(); c.arc(xi, yi, hr, 0, 6.283); c.fill(); c.globalAlpha /= .16;
+    c.fillStyle = BOX; c.beginPath(); c.arc(xi, yi, R, 0, 6.283); c.fill(); c.strokeStyle = MAG; c.lineWidth = 3; c.beginPath(); c.arc(xi, yi, R, 0, 6.283); c.stroke();
+    c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); for (x = -R * .55; x <= R * .55; x += 2) { var yy = yi - R * .32 * Math.sin(x / (R * .55) * 3.1416 - t * 3); x === -R * .55 ? c.moveTo(xi + x, yy) : c.lineTo(xi + x, yy); } c.stroke();
+    c.fillStyle = INK; c.textAlign = 'center'; c.fillText('GRID-CONNECTED INVERTER', xi, yi - R - 22);
+    var cw = 96, ch = 32, cy2 = Math.min(H * .78, yi + R + 96), px = xi + cw / 2 + 34, pw = 78, ph = 46, pb = cy2 + ch / 2;
+    c.fillStyle = BOX; rr(xi - cw / 2, cy2 - ch / 2, cw, ch, 7); c.fill(); c.strokeStyle = SOFT; c.lineWidth = 2; rr(xi - cw / 2, cy2 - ch / 2, cw, ch, 7); c.stroke(); c.fillStyle = INK; c.fillText('CONTROL', xi, cy2 + 1);
+    c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(xi, cy2 - ch / 2); c.lineTo(xi, yi + R + 8); c.moveTo(xi - 6, yi + R + 16); c.lineTo(xi, yi + R + 7); c.lineTo(xi + 6, yi + R + 16); c.stroke();
+    c.setLineDash([4, 6]); c.strokeStyle = SOFT; c.lineWidth = 1.8; c.beginPath(); c.moveTo(xg - 26, yi + A * 1.2); c.lineTo(xg - 26, pb + 20); c.lineTo(xi, pb + 20); c.lineTo(xi, pb); c.stroke(); c.setLineDash([]);
+    c.fillStyle = SOFT; c.textAlign = 'right'; c.fillText('v, i, f', xg - 34, pb + 8);
+    c.strokeStyle = SOFT; c.lineWidth = 1.5; c.beginPath(); c.moveTo(px, pb - ph); c.lineTo(px, pb); c.lineTo(px + pw, pb); c.stroke();
+    c.strokeStyle = CY; c.lineWidth = 2.5; c.beginPath(); c.moveTo(px + 6, pb - ph + 8); c.lineTo(px + pw - 6, pb - 10); c.stroke();
+    var d = .5 + .36 * Math.sin(t * 1.3); c.fillStyle = MAG; c.beginPath(); c.arc(px + 6 + (pw - 12) * d, pb - ph + 8 + (ph - 18) * d, 5, 0, 6.283); c.fill();
+    c.fillStyle = SOFT; c.textAlign = 'left'; c.fillText('DROOP', px, pb - ph - 12); c.textAlign = 'left';
+  }
+  function hpath(pts, col, lw){ c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (var q = 1; q < pts.length; q++) c.lineTo(pts[q][0], pts[q][1]); c.stroke(); }
+  function hdots(pts, n, sp, t, col, ph){ var L = 0, seg = [], i; for (i = 0; i < pts.length - 1; i++) { var dd = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); seg.push(dd); L += dd; }
+    for (var q = 0; q < n; q++) { var s = ((t * sp + (ph || 0) + q / n) % 1) * L; for (i = 0; i < seg.length; i++) { if (s <= seg[i]) { var f = s / seg[i]; c.fillStyle = col; c.beginPath(); c.arc(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f, 3.2, 0, 6.283); c.fill(); break; } s -= seg[i]; } } }
+  /* isolated DC-DC converter: DC/AC stage, n:1 transformer with a centre-tapped secondary and polarity dots, AC/DC stage */
+  function isoConv(x, y, w, h, t){
+    var cy = y + h / 2, cx = x + w / 2, sw = h * .4, xl = x + 18, xr = x + w - 18 - sw, cH = h * .5, r = cH / 8, off = r + 7, yt = cy - cH / 2, yb = cy + cH / 2, g = r * 1.5, r2 = (cH - g) / 12, i, hal = .12 + .1 * Math.sin(t * 2.2);
+    c.globalAlpha *= hal; c.fillStyle = MAG; rr(x - 8, y - 8, w + 16, h + 16, 16); c.fill(); c.globalAlpha /= hal;
+    c.fillStyle = BOX; rr(x, y, w, h, 12); c.fill(); c.strokeStyle = MAG; c.lineWidth = 2.5; rr(x, y, w, h, 12); c.stroke();
+    function stage(bx, col, dcFirst){ var by = cy - sw / 2, u = sw * .13;
+      c.fillStyle = BOX; rr(bx, by, sw, sw, 4); c.fill(); c.strokeStyle = col; c.lineWidth = 2; rr(bx, by, sw, sw, 4); c.stroke(); c.beginPath(); c.moveTo(bx, by + sw); c.lineTo(bx + sw, by); c.stroke();
+      function dc(px, py){ c.beginPath(); c.moveTo(px - u, py - u * .45); c.lineTo(px + u, py - u * .45); c.moveTo(px - u, py + u * .45); c.lineTo(px + u, py + u * .45); c.stroke(); }
+      function ac(px, py){ c.beginPath(); c.moveTo(px - u, py); c.bezierCurveTo(px - u * .5, py - u * 1.3, px - u * .2, py - u * 1.3, px, py); c.bezierCurveTo(px + u * .2, py + u * 1.3, px + u * .5, py + u * 1.3, px + u, py); c.stroke(); }
+      c.lineWidth = 2.2; (dcFirst ? dc : ac)(bx + sw * .29, by + sw * .3); (dcFirst ? ac : dc)(bx + sw * .71, by + sw * .7); }
+    stage(xl, CY, true); stage(xr, MAG, false);
+    c.fillStyle = SOFT; c.textAlign = 'center'; c.fillText('DC / AC', xl + sw / 2, cy + sw / 2 + 15); c.fillText('AC / DC', xr + sw / 2, cy + sw / 2 + 15);
+    /* transformer: two windings whose turns bulge toward each other, polarity dots inside each loop */
+    var rt = Math.max(8, Math.min(h * .068, 17)), tH = rt * 8, ty = cy - tH / 2, by2 = cy + tH / 2, xp = cx - rt - 5, xs = cx + rt + 5, jl = xl + sw + 18, jr = xr - 18;
+    c.strokeStyle = INK; c.lineWidth = 2.8; c.lineJoin = 'round';
+    [[-1, xp, xl + sw, jl], [1, xs, xr, jr]].forEach(function(q){ var sd = q[0], ax = q[1];
+      c.beginPath(); c.moveTo(q[2], cy - sw * .3); c.lineTo(q[3], cy - sw * .3); c.lineTo(q[3], ty); c.lineTo(ax, ty);
+      for (i = 0; i < 4; i++) c.arc(ax, ty + rt + i * 2 * rt, rt, -1.5708, 1.5708, sd > 0);
+      c.lineTo(q[3], by2); c.lineTo(q[3], cy + sw * .3); c.lineTo(q[2], cy + sw * .3); c.stroke();
+      c.fillStyle = INK; c.beginPath(); c.arc(ax + sd * 10, ty + 11, 3.5, 0, 6.283); c.fill(); });
+    var ph = (t * .8) % 1; c.fillStyle = CY; c.beginPath(); c.arc(xp + rt, ty + tH * ph, 3, 0, 6.283); c.fill(); c.fillStyle = MAG; c.beginPath(); c.arc(xs - rt, ty + tH * ph, 3, 0, 6.283); c.fill();
+    c.fillStyle = MAG; c.fillText('GALVANIC ISOLATION', cx, y + h - 12);
+  }
+  function datacenter(t){
+    var ox = W * .52, rw0 = W * .45, cy = H * .47, px = ox + 18, chh = Math.max(170, Math.min(H * .44, 260)), cw = chh * .8 + 2 * (Math.max(8, Math.min(chh * .068, 17)) + 5) + 2 * 80 + 36, cl = ox + 64, ct = cy - chh / 2, yb = ct - 6, n = rw0 > 620 ? 3 : 2, i, k;
+    var rx0 = cl + cw + 54, span = ox + rw0 - rx0, rw = Math.min(92, span / n - 14), gap = n > 1 ? (span - rw * n) / (n - 1) : 0, rtop = yb + 46, rh = Math.min(H * .44, 230);
+    c.font = '600 11px "IBM Plex Sans", sans-serif'; c.textBaseline = 'middle'; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(px - 16, cy + 40); c.lineTo(px, cy - 32); c.lineTo(px + 16, cy + 40); c.moveTo(px - 21, cy - 9); c.lineTo(px + 21, cy - 9); c.moveTo(px - 15, cy + 9); c.lineTo(px + 15, cy + 9); c.moveTo(px - 9, cy - 9); c.lineTo(px + 12, cy + 22); c.moveTo(px + 9, cy - 9); c.lineTo(px - 12, cy + 22); c.stroke();
+    c.fillStyle = SOFT; c.textAlign = 'center'; c.fillText('GRID', px, cy + 58);
+    hpath([[px + 22, cy - 9], [cl, cy]], LINE, 2); hdots([[px + 22, cy - 9], [cl, cy]], 2, .6, t, CY);
+    isoConv(cl, ct, cw, chh, t);
+    c.fillStyle = INK; c.textAlign = 'center'; c.fillText('ISOLATED DC-DC CONVERTER', cl + cw / 2, ct - 20);
+    var bx1 = cl + cw, bx2 = rx0 + (rw + gap) * (n - 1) + rw / 2, bus = [[bx1, cy], [bx1 + 24, cy], [bx1 + 24, yb], [bx2, yb]];
+    hpath(bus, INK, 3); c.fillStyle = SOFT; c.textAlign = 'left'; c.fillText('DC BUS', rx0, yb - 16); hdots(bus, 4, .25, t, MAG);
+    for (i = 0; i < n; i++) { var rx = rx0 + (rw + gap) * i, mx = rx + rw / 2, rows = 7, sh = (rh - 20) / rows;
+      hpath([[mx, yb], [mx, rtop]], INK, 2.5); hdots([[mx, yb], [mx, rtop]], 1, .9, t, MAG, i * .2);
+      c.fillStyle = BOX; rr(rx, rtop, rw, rh, 8); c.fill(); c.strokeStyle = SOFT; c.lineWidth = 2; rr(rx, rtop, rw, rh, 8); c.stroke();
+      for (k = 0; k < rows; k++) { var sy = rtop + 10 + k * sh; c.fillStyle = '#eef1f6'; rr(rx + 8, sy, rw - 16, sh - 5, 3); c.fill();
+        c.fillStyle = Math.sin(t * 3 + i * 1.7 + k * 2.3) > -.2 ? OK : LINE; c.beginPath(); c.arc(rx + 16, sy + (sh - 5) / 2, 2.6, 0, 6.283); c.fill();
+        c.fillStyle = Math.sin(t * 5 + i * 2.1 + k * 1.3) > .3 ? CY : LINE; c.beginPath(); c.arc(rx + 25, sy + (sh - 5) / 2, 2.6, 0, 6.283); c.fill();
+        c.fillStyle = LINE; c.fillRect(rx + 34, sy + (sh - 5) / 2 - 1.5, rw - 52, 3); } }
+    c.fillStyle = SOFT; c.textAlign = 'center'; c.fillText('AI SERVER RACKS', (rx0 + bx2 + rw / 2) / 2, rtop + rh + 18); c.textAlign = 'left';
+  }
+  function edgeai(t){
+    fault(t);
+    var xd = W * .7, cw = 104, chh = 40, cy0 = H * .16, near = faultNear(t, xd), i;
+    c.font = '600 11px "IBM Plex Sans", sans-serif'; c.textBaseline = 'middle'; c.lineCap = 'round';
+    c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); for (i = 0; i < 5; i++) { var px = xd - cw / 2 + 14 + i * (cw - 28) / 4; c.moveTo(px, cy0 - chh / 2 - 6); c.lineTo(px, cy0 - chh / 2); c.moveTo(px, cy0 + chh / 2); c.lineTo(px, cy0 + chh / 2 + 6); } c.moveTo(xd - cw / 2 - 6, cy0 - 9); c.lineTo(xd - cw / 2, cy0 - 9); c.moveTo(xd - cw / 2 - 6, cy0 + 9); c.lineTo(xd - cw / 2, cy0 + 9); c.moveTo(xd + cw / 2, cy0 - 9); c.lineTo(xd + cw / 2 + 6, cy0 - 9); c.moveTo(xd + cw / 2, cy0 + 9); c.lineTo(xd + cw / 2 + 6, cy0 + 9); c.stroke();
+    c.fillStyle = INK; rr(xd - cw / 2, cy0 - chh / 2, cw, chh, 7); c.fill(); c.fillStyle = BOX; c.textAlign = 'center'; c.fillText('EDGE AI', xd, cy0 + 1);
+    var al = .25 + .75 * Math.abs(Math.sin(t * 3)); c.globalAlpha *= al; c.fillStyle = near > .05 ? MAG : OK; c.beginPath(); c.arc(xd + cw / 2 - 12, cy0 - chh / 2 + 10, 3.5, 0, 6.283); c.fill(); c.globalAlpha /= al;
+    if (near > .05) { var tw = 122, tx = xd + cw / 2 + 18; if (tx + tw > W - 8) tx = xd - cw / 2 - 18 - tw; c.globalAlpha *= near; c.fillStyle = BOX; rr(tx, cy0 - 14, tw, 28, 5); c.fill(); c.strokeStyle = MAG; c.lineWidth = 2; rr(tx, cy0 - 14, tw, 28, 5); c.stroke(); c.fillStyle = MAG; c.textAlign = 'center'; c.fillText('FAULT DETECTED', tx + tw / 2, cy0 + 1); c.globalAlpha /= near; }
+    c.fillStyle = SOFT; c.textAlign = 'center'; c.fillText('ON-DEVICE DIAGNOSIS', xd, cy0 - chh / 2 - 20); c.textAlign = 'left';
+  }
+  var scenes = [waves, gridctl, datacenter, edgeai];
+  /* narrow screens: the text sits in the lower part of the hero, so every scene is drawn in the upper part.
+     The two diagram scenes are drawn in their desktop frame and scaled down, so they look the same as on a wide screen. */
+  function runScene(fn, t){
+    var W0 = W, H0 = H, top = H0 * .44;
+    if (W >= 1040) {
+      /* mid-width screens: draw the data centre scene in its wide frame and scale it into the right half */
+      if (fn === datacenter && W < 1500) { var k = (W0 * .47) / 925; c.save(); c.translate(W0 * .51 - 1028 * k, H0 * .47 - 272 * k); c.scale(k, k); W = 2000; H = 520; fn(t); c.restore(); W = W0; H = H0; }
+      else fn(t);
+      return;
+    }
+    c.save(); c.beginPath(); c.rect(0, 0, W0, top + 6); c.clip();
+    if (fn === gridctl || fn === datacenter) { var fr = fn === gridctl ? [1160, 585, 560, 46, 440] : [2000, 1028, 925, 92, 360], s = Math.min((W0 - 20) / fr[2], (top - 16) / fr[4]); c.translate((W0 - fr[2] * s) / 2 - fr[1] * s, (top - fr[4] * s) / 2 - fr[3] * s); c.scale(s, s); W = fr[0]; H = 520; fn(t); }
+    else { H = top; fn(t); }
+    c.restore(); W = W0; H = H0;
+  }
+  function draw(now){
+    var t = reduce.matches ? 1.2 : now / 1000, f = reduce.matches ? 1 : Math.min(1, (now - fadeStart) / 900);
+    c.clearRect(0, 0, W, H); dotsGrid();
+    if (f < 1) { c.globalAlpha = 1 - f; runScene(scenes[prevScene], t); }
+    c.globalAlpha = f; runScene(scenes[cur], t); c.globalAlpha = 1;
+    if (W < 1040) return;
+    var g = c.createLinearGradient(0, 0, W * .72, 0); g.addColorStop(0, 'rgba(' + BGRGB + ',.93)'); g.addColorStop(.55, 'rgba(' + BGRGB + ',.8)'); g.addColorStop(1, 'rgba(' + BGRGB + ',0)'); c.fillStyle = g; c.fillRect(0, 0, W * .72, H - 70);
+  }
+  var raf = 0; function loop(now){ draw(now); raf = requestAnimationFrame(loop); }
+  function start(){ cancelAnimationFrame(raf); if (reduce.matches) { clearTimeout(timer); draw(0); } else { raf = requestAnimationFrame(loop); schedule(); } paintDots(); }
+  size(); start();
+})();
+</script>
+<script>
+/* research area 01: control animations drawn on canvases */
+(function(){
+  var MAG='#c8155f',CY='#0a86c2',SOFT='#7f8aa6',LINE='#cdd3e0',INK='#131a30',OK='#1e9e5a',F='600 11px "IBM Plex Sans", sans-serif';
+  function mk(id, fn){ var cv=document.getElementById(id); if(!cv) return; var c=cv.getContext('2d'), W=0, H=0, still=document.documentElement.classList.contains('still');
+    function size(){ var r=cv.getBoundingClientRect(), d=Math.min(window.devicePixelRatio||1,2.5), k=r.width?Math.min(1,r.width/600):1; cv.width=r.width*d; cv.height=r.height*d; W=r.width/k; H=r.height/k; c.setTransform(d*k,0,0,d*k,0,0); }
+    window.addEventListener('resize', function(){ size(); if(still) loop(0); }); size();
+    function loop(now){ if(!W) size(); c.clearRect(0,0,W,H); c.font=F; c.textBaseline='middle'; c.lineCap='round'; c.lineJoin='round'; fn(c,W,H,still?2.3:now/1000); if(!still) requestAnimationFrame(loop); }
+    requestAnimationFrame(loop); }
+  /* fuel cell grid-forming: when the grid frequency drops, the DC-link capacitor releases energy first, like a rotor, while the fuel cell power follows */
+  mk('cvGfm', function(c,W,H,t){
+    var T=10, p=document.documentElement.classList.contains('still')?.8:((t%T)/T)/.86, ev=.18, on=p>ev, i;
+    p=Math.min(1,p);
+    function rr(x,y,w,h,r){ c.beginPath(); if(c.roundRect) c.roundRect(x,y,w,h,r); else c.rect(x,y,w,h); }
+    function fr(q){ return q<ev?1:1-.62*(1-Math.exp(-(q-ev)/.03)); }
+    function pin(q){ return q<ev?.35:.35+.55*(1-Math.exp(-(q-ev)/.015)); }
+    function pfc(q){ return q<ev?.35:.35+.55*(1-Math.exp(-(q-ev)/.25)); }
+    function vdc(q){ if(q<ev) return 1; var x=q-ev; return 1-2.7*.55*(.25*(1-Math.exp(-x/.25))-.015*(1-Math.exp(-x/.015))); }
+    var dis=on?Math.max(0,pin(p)-pfc(p))/.55:0;
+    /* block chain */
+    var names=['PEMFC','DC / DC','DC LINK','DC / AC','GRID'], n=5, bx0=W*.04, bw=W*.145, gap=(W*.92-bw*n)/(n-1), by=H*.05, bh=H*.14, cyb=by+bh/2;
+    for(i=0;i<n-1;i++){ var xa=bx0+i*(bw+gap)+bw, xb=xa+gap, slow=i<2, sp=.5+1.6*((slow?pfc(p):pin(p))-.35)/.55, f=((t*sp*.6)+i*.3)%1; c.strokeStyle=LINE; c.lineWidth=2; c.beginPath(); c.moveTo(xa,cyb); c.lineTo(xb,cyb); c.stroke(); c.fillStyle=slow?CY:MAG; c.beginPath(); c.arc(xa+(xb-xa)*f,cyb,3.2,0,6.283); c.fill(); }
+    for(i=0;i<n;i++){ var bx=bx0+i*(bw+gap), cap=i===2;
+      if(cap&&dis>.02){ c.globalAlpha=.1+.3*dis; c.fillStyle=MAG; rr(bx-6,by-6,bw+12,bh+12,11); c.fill(); c.globalAlpha=1; }
+      c.fillStyle='#ffffff'; rr(bx,by,bw,bh,7); c.fill(); c.strokeStyle=cap?MAG:SOFT; c.lineWidth=cap?2.6:2; rr(bx,by,bw,bh,7); c.stroke();
+      c.fillStyle=INK; c.textAlign='center'; c.fillText(names[i],bx+bw/2,cyb); }
+    var xc=bx0+2*(bw+gap)+bw/2, yc=by+bh+H*.05;
+    c.strokeStyle=MAG; c.lineWidth=2; c.beginPath(); c.moveTo(xc,by+bh); c.lineTo(xc,yc-4); c.moveTo(xc-12,yc-4); c.lineTo(xc+12,yc-4); c.moveTo(xc-12,yc+4); c.lineTo(xc+12,yc+4); c.stroke();
+    c.fillStyle=MAG; c.textAlign='left'; c.fillText('CAPACITOR ENERGY = ROTOR ENERGY', xc+22, yc);
+    /* traces */
+    var px0=W*.3, px1=W*.95, rows=[H*.55,H*.75,H*.95], rh=H*.15, q, y;
+    function X(v){ return px0+(px1-px0)*v; }
+    function trace(fn,row,col,lw,lim){ c.strokeStyle=col; c.lineWidth=lw; c.beginPath(); for(var v=0;v<=lim;v+=.004){ var yy=rows[row]-rh*fn(v); v?c.lineTo(X(v),yy):c.moveTo(X(v),yy); } c.stroke(); }
+    var labs=['GRID FREQUENCY','POWER','DC-LINK VOLTAGE'];
+    for(i=0;i<3;i++){ c.strokeStyle=LINE; c.lineWidth=1; c.beginPath(); c.moveTo(px0,rows[i]); c.lineTo(px1,rows[i]); c.stroke(); c.fillStyle=SOFT; c.textAlign='left'; c.fillText(labs[i],W*.04,rows[i]-rh*.5); }
+    c.strokeStyle=LINE; c.lineWidth=1; c.setLineDash([3,5]); c.beginPath(); c.moveTo(X(ev),rows[0]-rh*1.15); c.lineTo(X(ev),rows[2]); c.stroke(); c.setLineDash([]);
+    trace(fr,0,INK,2.4,p);
+    /* energy supplied by the capacitor: the area between inverter power and fuel cell power */
+    if(on){ c.fillStyle='rgba(200,21,95,.2)'; c.beginPath(); for(q=ev;q<=p;q+=.004){ y=rows[1]-rh*pin(q); q===ev?c.moveTo(X(q),y):c.lineTo(X(q),y); } for(q=p;q>=ev;q-=.004) c.lineTo(X(q),rows[1]-rh*pfc(q)); c.closePath(); c.fill(); }
+    trace(pfc,1,CY,2.8,p); trace(pin,1,MAG,2.8,p); trace(vdc,2,INK,2.4,p);
+    c.fillStyle=MAG; c.beginPath(); c.arc(X(p),rows[1]-rh*pin(p),4.5,0,6.283); c.fill(); c.fillStyle=CY; c.beginPath(); c.arc(X(p),rows[1]-rh*pfc(p),4.5,0,6.283); c.fill();
+    c.fillStyle=SOFT; c.textAlign='left'; c.fillText(on?'FREQUENCY DROP':'', X(ev)+10, rows[0]-rh*.72);
+    c.fillStyle=MAG; c.fillText('INVERTER', W*.04, rows[1]-rh*.5+15); c.fillStyle=CY; c.fillText('FUEL CELL', W*.04+62, rows[1]-rh*.5+15);
+  });
+  /* 3-level space vector diagram: the reference vector rotates and the three nearest vectors share the sampling period */
+  mk('cvSvm', function(c,W,H,t){
+    var R=Math.min(H*.42,W*.24), cx=W*.3, cy=H*.52, a1=[R/2,0], a2=[R/4,-R*Math.sqrt(3)/4], i, j, pts=[];
+    function P(u,v){ return [cx+u*a1[0]+v*a2[0], cy+u*a1[1]+v*a2[1]]; }
+    function inside(u,v){ return Math.max(Math.abs(u),Math.abs(v),Math.abs(u+v))<=2; }
+    c.strokeStyle=LINE; c.lineWidth=1.5; c.beginPath();
+    for(i=-2;i<=2;i++) for(j=-2;j<=2;j++){ if(!inside(i,j)) continue; pts.push([i,j]); [[1,0],[0,1],[-1,1]].forEach(function(d){ if(inside(i+d[0],j+d[1])){ var p=P(i,j), q=P(i+d[0],j+d[1]); c.moveTo(p[0],p[1]); c.lineTo(q[0],q[1]); } }); }
+    c.stroke();
+    var th=t*.7, m=R*.8, tx=m*Math.cos(th), ty=-m*Math.sin(th), det=a1[0]*a2[1]-a2[0]*a1[1], u=(tx*a2[1]-a2[0]*ty)/det, v=(a1[0]*ty-tx*a1[1])/det, iu=Math.floor(u), iv=Math.floor(v), fu=u-iu, fv=v-iv, tri, w;
+    if(fu+fv<1){ tri=[[iu,iv],[iu+1,iv],[iu,iv+1]]; w=[1-fu-fv,fu,fv]; } else { tri=[[iu+1,iv+1],[iu,iv+1],[iu+1,iv]]; w=[fu+fv-1,1-fu,1-fv]; }
+    c.fillStyle='rgba(200,21,95,.16)'; c.beginPath(); tri.forEach(function(q,k){ var p=P(q[0],q[1]); k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]); }); c.closePath(); c.fill(); c.strokeStyle=MAG; c.lineWidth=2; c.stroke();
+    c.setLineDash([3,6]); c.strokeStyle=SOFT; c.lineWidth=1.2; c.beginPath(); c.arc(cx,cy,m,0,6.283); c.stroke(); c.setLineDash([]);
+    pts.forEach(function(q){ var p=P(q[0],q[1]); c.fillStyle=SOFT; c.beginPath(); c.arc(p[0],p[1],3,0,6.283); c.fill(); });
+    var cols=[INK,CY,MAG]; tri.forEach(function(q,k){ var p=P(q[0],q[1]); c.fillStyle=cols[k]; c.beginPath(); c.arc(p[0],p[1],6,0,6.283); c.fill(); });
+    c.strokeStyle=INK; c.lineWidth=3; c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx+tx,cy+ty); c.stroke();
+    var ah=10, an=Math.atan2(ty,tx); c.fillStyle=INK; c.beginPath(); c.moveTo(cx+tx,cy+ty); c.lineTo(cx+tx-ah*Math.cos(an-.4),cy+ty-ah*Math.sin(an-.4)); c.lineTo(cx+tx-ah*Math.cos(an+.4),cy+ty-ah*Math.sin(an+.4)); c.closePath(); c.fill();
+    c.fillStyle=INK; c.textAlign='left'; c.fillText('v*', cx+tx*1.1+4, cy+ty*1.1);
+    c.fillStyle=SOFT; c.textAlign='center'; c.fillText('3-LEVEL SPACE VECTOR DIAGRAM', cx, H*.06);
+    var bx=W*.62, bw=W*.32, by=H*.3, bh=18;
+    c.fillStyle=SOFT; c.textAlign='left'; c.fillText('SWITCHING SEQUENCE', bx, by-22);
+    var x=bx; w.forEach(function(f,k){ var ww=bw*f; c.fillStyle=cols[k]; c.fillRect(x,by,Math.max(1,ww-2),bh); x+=ww; });
+    c.strokeStyle=LINE; c.lineWidth=1.5; c.strokeRect(bx-1,by-1,bw,bh+2);
+    w.forEach(function(f,k){ var yy=by+bh+30+k*30; c.fillStyle=cols[k]; c.beginPath(); c.arc(bx+6,yy,6,0,6.283); c.fill(); c.fillStyle='#e3e7ef'; c.fillRect(bx+24,yy-5,bw-70,10); c.fillStyle=cols[k]; c.fillRect(bx+24,yy-5,(bw-70)*f,10); c.fillStyle=SOFT; c.textAlign='right'; c.fillText('t'+k, bx+bw, yy); });
+    c.fillStyle=INK; c.textAlign='left'; c.fillText('DWELL TIMES', bx, by+bh+30+3*30+4);
+  });
+  /* active power filter: load current + filter current = sinusoidal grid current */
+  mk('cvApf', function(c,W,H,t){
+    var x0=W*.06, x1=W*.96, rows=[['NONLINEAR LOAD CURRENT',INK],['APF CURRENT',MAG],['GRID CURRENT',CY]], rh=H*.25, A=rh*.34, k=6.283/Math.max((x1-x0)/2.6,90), sp=2.2, r, x;
+    function load(a){ a=((a%6.283)+6.283)%6.283; var d=a*57.2958; return (d>30&&d<150)?1:(d>210&&d<330)?-1:0; }
+    for(r=0;r<3;r++){ var cy=H*.2+r*(rh+H*.045)+ (r?0:0);
+      c.strokeStyle=LINE; c.lineWidth=1; c.beginPath(); c.moveTo(x0,cy); c.lineTo(x1,cy); c.stroke();
+      c.fillStyle=rows[r][1]===INK?SOFT:rows[r][1]; c.textAlign='left'; c.fillText(rows[r][0], x0, cy-A-14);
+      c.strokeStyle=rows[r][1]; c.lineWidth=2.6; c.beginPath();
+      for(x=x0;x<=x1;x+=1.5){ var a=(x-x0)*k-t*sp, s=1.1*Math.sin(a), l=load(a), yv=r===0?l:r===1?s-l:s, y=cy-A*yv; x===x0?c.moveTo(x,y):c.lineTo(x,y); }
+      c.stroke();
+      if(r<2){ c.fillStyle=INK; c.textAlign='center'; c.font='600 18px "IBM Plex Sans", sans-serif'; c.fillText(r?'=':'+', W*.5, cy+rh*.5+H*.0225); c.font=F; } }
+  });
+  /* global MPPT under partial shading: sample one point per region, then settle on the global peak */
+  mk('cvPv', function(c,W,H,t){
+    var x0=W*.14, x1=W*.64, y0=H*.82, y1=H*.14, pc=[[0,0],[45,.58],[50,.56],[92,1.1],[97,1.0],[105,.45],[150,.62],[158,.5],[165,0]], i;
+    function X(v){ return x0+(x1-x0)*v/170; } function Y(p){ return y0-(y0-y1)*p/2; }
+    function Pp(v){ for(var k=0;k<pc.length-1;k++){ if(v<=pc[k+1][0]){ var f=(v-pc[k][0])/(pc[k+1][0]-pc[k][0]); return pc[k][1]+(pc[k+1][1]-pc[k][1])*f; } } return 0; }
+    [[0,55],[55,110],[110,170]].forEach(function(rg,k){ c.fillStyle=k%2?'rgba(10,134,194,.05)':'rgba(19,26,48,.035)'; c.fillRect(X(rg[0]),y1,X(rg[1])-X(rg[0]),y0-y1); c.fillStyle=SOFT; c.textAlign='center'; c.fillText('REGION '+(k+1),(X(rg[0])+X(rg[1]))/2,y1-12); });
+    c.strokeStyle=SOFT; c.lineWidth=2; c.beginPath(); c.moveTo(x0,y1); c.lineTo(x0,y0); c.lineTo(x1,y0); c.stroke();
+    c.fillStyle=SOFT; c.textAlign='right'; c.fillText('PV POWER', x0-8, y1+4); c.textAlign='right'; c.fillText('PV VOLTAGE', x1, y0+16);
+    c.setLineDash([6,6]); c.strokeStyle=SOFT; c.lineWidth=2; c.beginPath(); for(i=0;i<=165;i+=2){ var pu=i<=137?1.82*i/137:1.82*Math.sqrt(Math.max(0,1-Math.pow((i-137)/28,2))); i?c.lineTo(X(i),Y(pu)):c.moveTo(X(i),Y(pu)); } c.stroke(); c.setLineDash([]);
+    c.strokeStyle=CY; c.lineWidth=3; c.beginPath(); pc.forEach(function(p,k){ k?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])); }); c.stroke();
+    var cyc=(t*.14)%1, seq=[45,92,150], v, msg, done=false;
+    if(cyc<.45){ var s=cyc/.45*3, n=Math.min(2,Math.floor(s)), f=s-n, from=n?seq[n-1]:8; v=from+(seq[n]-from)*Math.min(1,f*1.8); msg='SAMPLING REGION '+(n+1); for(i=0;i<n;i++){ c.strokeStyle=INK; c.lineWidth=2; c.beginPath(); c.arc(X(seq[i]),Y(Pp(seq[i])),6,0,6.283); c.stroke(); } }
+    else if(cyc<.6){ var g=(cyc-.45)/.15; v=150+(92-150)*g; msg='REGION 2 DECIDED'; seq.forEach(function(q){ c.strokeStyle=INK; c.lineWidth=2; c.beginPath(); c.arc(X(q),Y(Pp(q)),6,0,6.283); c.stroke(); }); }
+    else { v=92+2.5*Math.sin(t*5); msg='TRACKING GMPP'; done=true; }
+    var px=X(v), py=Y(Pp(v)); if(done){ c.globalAlpha=.25; c.fillStyle=MAG; c.beginPath(); c.arc(px,py,16+3*Math.sin(t*5),0,6.283); c.fill(); c.globalAlpha=1; }
+    c.fillStyle=MAG; c.beginPath(); c.arc(px,py,7,0,6.283); c.fill();
+    c.fillStyle=MAG; c.textAlign='left'; c.fillText('GMPP', X(92)+12, Y(1.1)-12); c.fillStyle=CY; c.fillText('LMPP', X(150)-10, Y(.62)-16); c.fillText('LMPP', X(45)-44, Y(.58)-12);
+    var lx=W*.68; c.fillStyle=SOFT; c.textAlign='left'; c.setLineDash([6,6]); c.strokeStyle=SOFT; c.lineWidth=2; c.beginPath(); c.moveTo(lx,H*.2); c.lineTo(lx+26,H*.2); c.stroke(); c.setLineDash([]); c.fillText('UNIFORM', lx+34, H*.2);
+    c.strokeStyle=CY; c.lineWidth=3; c.beginPath(); c.moveTo(lx,H*.2+22); c.lineTo(lx+26,H*.2+22); c.stroke(); c.fillText('PARTIALLY SHADED', lx+34, H*.2+22);
+    c.fillStyle=done?MAG:INK; c.fillText(msg, lx, H*.5);
+    c.fillStyle=SOFT; c.fillText('ANN REGION DECISION', lx, H*.5+22);
+  });
+})();
+</script>
+</body>
+</html>
