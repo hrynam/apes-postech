@@ -206,6 +206,13 @@ html.still .rise{opacity:1;transform:none}
 }
 @media (min-width:1040px){.slide h2{font-size:clamp(32px,3.7vw,52px);max-width:min(700px,43vw)}}
 @font-face{font-family:"Latin Modern Math";src:url("lm-math-subset.woff") format("woff");font-display:swap}
+.detail .tri{grid-template-columns:repeat(3,minmax(0,1fr))}
+.detail .tri figure{padding:clamp(10px,1.5vw,22px)!important;border:0!important}
+.detail .tri figure:not(:nth-child(3n)){border-right:1px solid #e3e7ef!important}
+.detail .tri figure:nth-child(n+4){border-top:1px solid #e3e7ef!important}
+.detail .tri .pic2{aspect-ratio:3 / 2}
+.detail .tri figcaption b{font-size:17px}
+@media (max-width:760px){.detail .tri{grid-template-columns:1fr}.detail .tri figure{border-right:0!important;border-top:0!important;border-bottom:1px solid #e3e7ef!important;padding:16px 0!important}.detail .tri figure:last-child{border-bottom:0!important}}
 </style>
 </head>
 <body id="top">
@@ -306,10 +313,10 @@ html.still .rise{opacity:1;transform:none}
       <p class="kicker">Research area 02</p>
       <h2 class="title"><span class="nb">High-Efficiency,</span> <span class="nb">High-Power-Density</span> Power Electronic Converters</h2>
       <p class="lead">Isolated DC-DC converters such as DAB and LLC, with planar transformers designed for high efficiency and high power density.</p>
-      <div class="duo">
-        <figure class="shot"><img src="area2-transformer-flux.webp" width="1400" height="823" loading="lazy" alt="Animated magnetic flux density simulation of a planar transformer"><figcaption>Transformer flux density simulation</figcaption></figure>
-        <figure class="shot"><img src="area2-dab-watercooled.gif" width="1248" height="716" loading="lazy" alt="Animated view of a water-cooled dual active bridge converter prototype with coolant circulating through the reservoir"><figcaption>Water-cooled DAB converter</figcaption></figure>
-        <figure class="shot wide"><img src="area2-llc-board.jpg" width="1400" height="768" loading="lazy" alt="LLC converter board designed by APES Lab"><figcaption>LLC converter prototype board</figcaption></figure>
+      <div class="shot quad tri">
+        <figure><div class="pic2"><img src="area2-transformer-flux.webp" width="1400" height="823" loading="lazy" alt="Animated magnetic flux density simulation of a planar transformer"></div><figcaption><b>Transformer flux density simulation</b></figcaption></figure>
+        <figure><div class="pic2"><img src="area2-dab-watercooled.gif" width="1248" height="716" loading="lazy" alt="Animated view of a water-cooled dual active bridge converter prototype with coolant circulating through the reservoir"></div><figcaption><b>Water-cooled DAB converter</b></figcaption></figure>
+        <figure><div class="pic2"><img src="area2-llc-design.jpg" width="1244" height="767" loading="lazy" alt="LLC converter board with transformer, capacitors and gate driver boards, designed by APES Lab"></div><figcaption><b>LLC converter design</b></figcaption></figure>
       </div>
     </article>
     <article class="area rise" id="area-fd">
