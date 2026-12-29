@@ -221,6 +221,9 @@ html.still .rise{opacity:1;transform:none}
 @media (max-width:760px){.detail .tri .wide2{grid-column:auto}.detail .tri .pic2.pair{flex-direction:column}.detail .tri .pic2.pair img{flex:none!important;width:100%}}
 .keepcase{font-style:normal;text-transform:none}
 .detail .tri figcaption{text-align:center;align-items:center}
+.detail .quad figure{min-width:0}
+.detail .quad .pic2 img{min-width:0}
+@media (max-width:760px){.detail .quad,.detail .tri{grid-template-columns:minmax(0,1fr)}.detail .tri figure:nth-child(n){border-right:0!important;border-top:0!important;border-bottom:1px solid #e3e7ef!important;padding:16px 0!important}.detail .tri figure:nth-child(n):last-child{border-bottom:0!important}}
 </style>
 <style>.rise{opacity:1!important;transform:none!important}body{background:var(--ground)}.ptitle{padding:72px 28px 8px;background:var(--ground)}.ptitle h1{margin:0;font-family:var(--display);font-weight:500;font-size:clamp(40px,6vw,76px);line-height:1.05;text-transform:uppercase;letter-spacing:.01em}.ptitle .plead{margin:16px 0 0;color:var(--muted);font-size:clamp(15px,1.4vw,19px)}.ptitle .wrap{border-bottom:3px solid var(--accent);padding-bottom:30px}.detail{padding-top:56px!important}@media (max-width:980px){.ptitle{padding:48px 20px 4px}}</style>
 </head>
