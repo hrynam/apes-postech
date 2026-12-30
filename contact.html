@@ -377,6 +377,8 @@ footer{border-top:1px solid var(--line)}
 .qin{flex:0 1 300px;max-width:300px;border-width:1.5px;border-radius:10px;padding:0 12px}
 .qin input{font-size:15px;padding:7px 0}
 .qbtn{min-height:38px;padding:0 16px;font-size:14.5px;border-radius:10px}
+.qshow{min-height:38px;padding:0 14px;font-size:14px;border-radius:10px;border-width:1.5px}
+.qshow[hidden]{display:none}
 .qfb{margin-top:8px;font-size:13.5px;min-height:1.5em}
 .qsol{padding:10px 14px;font-size:14px}
 .qsol b{font-size:15px}
@@ -646,17 +648,18 @@ function streak(d){var n=0;while(get(key(d-n))==='1')n++;return n}
 function dateStr(d){var t=new Date(d*864e5),w=['일','월','화','수','목','금','토'][t.getUTCDay()];return t.getUTCFullYear()+'. '+(t.getUTCMonth()+1)+'. '+t.getUTCDate()+'. ('+w+')'}
 function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
 root.innerHTML='<div class="qhead"><div><p class="qk">Daily Quiz</p></div><div class="qmeta"><span class="qdate"></span><span class="qstreak"></span></div></div>'+
- '<p class="qq"></p><form class="qform" novalidate><label class="qin"><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="정답 입력" placeholder="한글 또는 영어로 입력"></label><button type="submit" class="qbtn">확인</button></form>'+
+ '<p class="qq"></p><form class="qform" novalidate><label class="qin"><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="정답 입력" placeholder="한글 또는 영어로 입력"></label><button type="submit" class="qbtn">확인</button><button type="button" class="qshow" hidden>정답 보기</button></form>'+
  '<p class="qfb" role="status" aria-live="polite"></p><div class="qsol" hidden></div>'+
  (PREVIEW?'<div class="qprev"><button type="button" data-d="-1">← 전날 문제</button><span>시안 전용: 다른 날짜의 문제 미리 보기</span><button type="button" data-d="1">다음 날 문제 →</button></div>':'');
-var $=function(s){return root.querySelector(s)},inp=$('input'),fb=$('.qfb'),sol=$('.qsol');
+var $=function(s){return root.querySelector(s)},inp=$('input'),fb=$('.qfb'),sol=$('.qsol'),show=$('.qshow');
 function load(){var d=dayNum()+off;cur=Q[pickIdx(d)];tries=0;done=get(key(d))==='1';
   $('.qdate').textContent=dateStr(d);$('.qq').textContent=cur.q;inp.value='';
-  fb.textContent='한글이나 영어로 입력하세요. 답을 입력하면 정답과의 유사도를 %로 알려 줍니다.';fb.className='qfb';sol.hidden=true;
+  fb.textContent='한글이나 영어로 입력하세요. 답을 입력하면 정답과의 유사도를 %로 알려 줍니다.';fb.className='qfb';sol.hidden=true;show.hidden=true;
   var s=streak(dayNum());$('.qstreak').textContent=s>0?'연속 정답 '+s+'일':'';
   if(done){fb.textContent='이미 맞힌 문제입니다. 내일 새 문제가 나옵니다.';fb.className='qfb ok';reveal()}}
 function reveal(){var alt=cur.a.slice(1,4).join(', ');sol.innerHTML='<b>정답: '+esc(cur.a[0])+(cur.e?' ('+esc(cur.e)+')':'')+'</b>'+(alt?'<i>이렇게 써도 정답입니다: '+esc(alt)+'</i>':'')+'<span>'+esc(cur.s)+'</span>';sol.hidden=false}
-window.__pequiz.peek=function(){if(sol.hidden)reveal();else if(!done)sol.hidden=true};
+window.__pequiz.peek=function(){show.hidden=!show.hidden;if(show.hidden&&!done)sol.hidden=true};
+show.addEventListener('click',function(){if(sol.hidden)reveal();else if(!done)sol.hidden=true});
 $('.qform').addEventListener('submit',function(e){e.preventDefault();var v=inp.value.trim();
   if(!norm(v)){fb.textContent='답을 입력해 주세요.';fb.className='qfb no';return}
   var r=judge(v,cur);tries++;var pct=r.exact?100:(r.ok?Math.max(90,Math.round(r.sim*100)):Math.min(89,Math.floor(r.sim*100)));
