@@ -319,18 +319,20 @@ footer{border-top:1px solid var(--line)}
 .notice{max-width:860px;margin:0 auto;padding:34px 16px;border-top:2px solid #1f6aa5;border-bottom:2px solid #1f6aa5;text-align:center;color:#1f6aa5;font-weight:600;font-size:clamp(18px,2.5vw,30px);line-height:1.45;word-break:keep-all}
 .notice p{margin:0}
 .notice a{color:inherit}
+.cbanner{background:#cfe3f7 url(contact-banner.jpg) center/cover no-repeat;height:clamp(150px,20vw,260px);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cbanner h1{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(34px,4.6vw,58px);line-height:1.1;letter-spacing:.02em;text-transform:uppercase;color:#1c1c1c;display:flex;flex-direction:column;align-items:center}
+.cbanner h1::after{content:"";display:block;width:min(450px,64vw);height:6px;background:#4a72b8;margin-top:8px}
+.notices{text-align:center}
+.notices img{display:block;width:100%;max-width:900px;height:auto;margin:0 auto}
 </style>
 </head>
 <body>
 <main>
+<section class="cbanner"><h1>Contact</h1></section>
 <section class="cj" id="recruit" style="border-top:0;padding-bottom:0">
-  <div class="wrap">
-    <div class="notice">
-      <p>석·박통합, 박사과정 학생 및 포닥연구원을 모집 중입니다.</p>
-      <p>전력전자 분야에 관심있는 분들은</p>
-      <p>1장 이내의 이력서를 보내주세요!</p>
-      <p>E-mail : <a href="mailto:sychae@postech.ac.kr" target="_blank" rel="noopener">sychae@postech.ac.kr</a></p>
-    </div>
+  <div class="wrap notices">
+    <img src="contact-notice-ko.jpg" alt="석·박통합, 박사과정 학생 및 포닥연구원을 모집 중입니다. 전력전자 분야에 관심있는 분들은 1장 이내의 이력서를 보내주세요! E-mail : sychae@postech.ac.kr">
+    <img src="contact-notice-en.jpg" alt="We are recruiting MS-Ph.D. integrated students, Ph.D. students, and postdoctoral researchers. If you are interested in power electronics, send us 1 page short CV. E-mail : sychae@postech.ac.kr">
   </div>
 </section>
 <section class="cj" id="visit" style="border-top:0">
