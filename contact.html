@@ -330,6 +330,13 @@ footer{border-top:1px solid var(--line)}
 .ndots button{width:34px;height:20px;padding:0;border:0;background:transparent;cursor:pointer;display:flex;align-items:center}
 .ndots button::before{content:"";display:block;width:100%;height:4px;border-radius:2px;background:#c9d3e3;transition:background .3s}
 .ndots button.on::before{background:#1f6aa5}
+.ntext{display:none}
+@media (max-width:700px){
+.nslide img{display:none}
+.ntext{display:block;margin:0 2px;padding:22px 4px;border-top:2px solid #1f5f99;border-bottom:2px solid #1f5f99;text-align:center;color:#1f5f99;font-weight:700;font-size:19px;line-height:1.5;word-break:keep-all;text-wrap:balance}
+.ntext p{margin:0 0 6px}
+.ntext .nmail{margin:10px 0 0;font-size:17px;word-break:normal}
+}
 </style>
 </head>
 <body>
@@ -339,8 +346,8 @@ footer{border-top:1px solid var(--line)}
   <div class="wrap notices">
     <div class="ncar" id="ncar" role="group" aria-roledescription="carousel" aria-label="모집 안내">
       <div class="ntrack">
-        <div class="nslide"><img src="contact-notice-ko.jpg" alt="석·박통합, 박사과정 학생 및 포닥연구원을 모집 중입니다. 전력전자 분야에 관심있는 분들은 1장 이내의 이력서를 보내주세요! E-mail : sychae@postech.ac.kr"></div>
-        <div class="nslide"><img src="contact-notice-en.jpg" alt="We are recruiting MS-Ph.D. integrated students, Ph.D. students, and postdoctoral researchers. If you are interested in power electronics, send us 1 page short CV. E-mail : sychae@postech.ac.kr"></div>
+        <div class="nslide"><img src="contact-notice-ko.jpg" alt="석·박통합, 박사과정 학생 및 포닥연구원을 모집 중입니다. 전력전자 분야에 관심있는 분들은 1장 이내의 이력서를 보내주세요! E-mail : sychae@postech.ac.kr"><div class="ntext" lang="ko"><p>석·박통합, 박사과정 학생 및 포닥연구원을 모집 중입니다.</p><p>전력전자 분야에 관심있는 분들은 1장 이내의 이력서를 보내주세요!</p><p class="nmail">E-mail : sychae@postech.ac.kr</p></div></div>
+        <div class="nslide"><img src="contact-notice-en.jpg" alt="We are recruiting MS-Ph.D. integrated students, Ph.D. students, and postdoctoral researchers. If you are interested in power electronics, send us 1 page short CV. E-mail : sychae@postech.ac.kr"><div class="ntext" lang="en"><p>We are recruiting MS-Ph.D. integrated students, Ph.D. students, and postdoctoral researchers.</p><p>If you are interested in power electronics, send us 1 page short CV.</p><p class="nmail">E-mail : sychae@postech.ac.kr</p></div></div>
       </div>
       <div class="ndots"><button type="button" class="on" aria-label="한글 안내 보기"></button><button type="button" aria-label="영문 안내 보기"></button></div>
     </div>
@@ -387,7 +394,7 @@ function ease(q){return q<.5?8*q*q*q*q:1-8*Math.pow(1-q,4)}
 function draw(){var z,e;if(p<.16){z=1-.06*Math.sin(Math.PI*p/.16);e=0}else{e=ease((p-.16)/.84);z=Math.exp(Math.log(Z1)*e)}
 zm.style.setProperty('--z',z.toFixed(4));mv.style.transform='translate('+(TX*e).toFixed(2)+'px,'+(TY*e).toFixed(2)+'px)';
 m.classList.toggle('on',p>=1);m.classList.toggle('fly',p>0)}
-function step(t){var dt=Math.min(50,t-last);last=t;p+=(goal>p?dt/1900:-dt/900);if((goal>=1&&p>=1)||(goal<=0&&p<=0)){p=goal;raf=0;draw();return}draw();raf=requestAnimationFrame(step)}
+function step(t){var dt=Math.min(120,t-last);last=t;p+=(goal>p?dt/1900:-dt/900);if((goal>=1&&p>=1)||(goal<=0&&p<=0)){p=goal;raf=0;draw();return}draw();raf=requestAnimationFrame(step)}
 function go(g){goal=g;if(!raf){last=performance.now();raf=requestAnimationFrame(step)}}
 var q=new URLSearchParams(location.search).get('map');if(q!==null&&q!=='off'){p=q==='on'?1:parseFloat(q);draw();return}
 draw();
