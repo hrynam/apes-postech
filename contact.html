@@ -301,7 +301,6 @@ html.still .rise{opacity:1;transform:none}
 .kmap.on .h0{opacity:0}
 .kmap.on .h1{opacity:1;transition-delay:1.2s}
 @media (hover:none){.khint.h0{display:none}}
-@media (prefers-reduced-motion:reduce){.kmap *{transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}}
 
 .kmap .mv,.kmap .zm{transition:none}
 .kmap .muni{fill:none;stroke:#aeb8cf;stroke-width:.7;vector-effect:non-scaling-stroke;opacity:calc((var(--z) - 1.6)*.5)}
@@ -331,7 +330,6 @@ footer{border-top:1px solid var(--line)}
 .ndots button{width:34px;height:20px;padding:0;border:0;background:transparent;cursor:pointer;display:flex;align-items:center}
 .ndots button::before{content:"";display:block;width:100%;height:4px;border-radius:2px;background:#c9d3e3;transition:background .3s}
 .ndots button.on::before{background:#1f6aa5}
-@media (prefers-reduced-motion:reduce){.ntrack{transition:none}}
 </style>
 </head>
 <body>
@@ -390,7 +388,7 @@ function draw(){var z,e;if(p<.16){z=1-.06*Math.sin(Math.PI*p/.16);e=0}else{e=eas
 zm.style.setProperty('--z',z.toFixed(4));mv.style.transform='translate('+(TX*e).toFixed(2)+'px,'+(TY*e).toFixed(2)+'px)';
 m.classList.toggle('on',p>=1);m.classList.toggle('fly',p>0)}
 function step(t){var dt=Math.min(50,t-last);last=t;p+=(goal>p?dt/1900:-dt/900);if((goal>=1&&p>=1)||(goal<=0&&p<=0)){p=goal;raf=0;draw();return}draw();raf=requestAnimationFrame(step)}
-function go(g){goal=g;if(matchMedia('(prefers-reduced-motion:reduce)').matches){p=g;draw();return}if(!raf){last=performance.now();raf=requestAnimationFrame(step)}}
+function go(g){goal=g;if(!raf){last=performance.now();raf=requestAnimationFrame(step)}}
 var q=new URLSearchParams(location.search).get('map');if(q!==null&&q!=='off'){p=q==='on'?1:parseFloat(q);draw();return}
 draw();
 if(matchMedia('(hover:hover)').matches){m.addEventListener('mouseenter',function(){go(1)});m.addEventListener('mouseleave',function(){go(0)});m.addEventListener('focus',function(){go(1)});m.addEventListener('blur',function(){go(0)})}
@@ -401,6 +399,6 @@ function start(){clearInterval(tm);tm=setInterval(function(){if(!hold&&!document
 d.forEach(function(b,j){b.addEventListener('click',function(){show(j);start()})});
 c.addEventListener('mouseenter',function(){hold=true});c.addEventListener('mouseleave',function(){hold=false});
 var q=new URLSearchParams(location.search).get('slide');if(q!==null){show(parseInt(q,10)||0);return}
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches)start()})();</script>
+start()})();</script>
 </body>
 </html>
