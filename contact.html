@@ -397,7 +397,7 @@ else if('IntersectionObserver' in window){new IntersectionObserver(function(e){g
 function show(k){i=(k+n)%n;t.style.transform='translateX('+(-100*i)+'%)';d.forEach(function(b,j){b.classList.toggle('on',j===i)})}
 function start(){clearInterval(tm);tm=setInterval(function(){if(!hold&&!document.hidden)show(i+1)},4500)}
 d.forEach(function(b,j){b.addEventListener('click',function(){show(j);start()})});
-c.addEventListener('mouseenter',function(){hold=true});c.addEventListener('mouseleave',function(){hold=false});
+
 var q=new URLSearchParams(location.search).get('slide');if(q!==null){show(parseInt(q,10)||0);return}
 start()})();</script>
 </body>
